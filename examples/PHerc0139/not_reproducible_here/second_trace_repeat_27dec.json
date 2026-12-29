@@ -1,0 +1,248 @@
+{
+ "1.5 mm": {
+  "next sheet": {
+   "square": {
+    "pairs": 33,
+    "mean_r": 0.354,
+    "median_r": 0.315,
+    "lowest": 0.121,
+    "shifted": 0.002,
+    "rank_r_of_size": 0.361,
+    "nodes": 3125279
+   },
+   "mean": {
+    "pairs": 33,
+    "mean_r": 0.552,
+    "median_r": 0.533,
+    "lowest": 0.228,
+    "shifted": 0.004,
+    "rank_r_of_size": 0.463,
+    "nodes": 3133418
+   },
+   "stretch": {
+    "pairs": 33,
+    "mean_r": 0.679,
+    "median_r": 0.716,
+    "lowest": 0.208,
+    "shifted": 0.11,
+    "rank_r_of_size": 0.723,
+    "nodes": 3146217
+   }
+  },
+  "w041 against w042": {
+   "square": {
+    "r": 0.574,
+    "shifted": 0.009,
+    "rank_r_of_size": 0.583,
+    "nodes": 63227
+   },
+   "mean": {
+    "r": 0.747,
+    "shifted": 0.022,
+    "rank_r_of_size": 0.696,
+    "nodes": 63393
+   },
+   "stretch": {
+    "r": 0.535,
+    "shifted": 0.091,
+    "rank_r_of_size": 0.756,
+    "nodes": 63580
+   }
+  },
+  "HerculeX pairs": 37,
+  "windings met": 35,
+  "HerculeX trace against published trace": {
+   "square": {
+    "pairs": 117,
+    "mean_r": 0.399,
+    "median_r": 0.372,
+    "lowest": -0.104,
+    "shifted": 0.006,
+    "rank_r_of_size": 0.403,
+    "nodes": 3041475
+   },
+   "mean": {
+    "pairs": 117,
+    "mean_r": 0.726,
+    "median_r": 0.701,
+    "lowest": -0.69,
+    "shifted": 0.016,
+    "rank_r_of_size": 0.603,
+    "nodes": 2948866
+   },
+   "stretch": {
+    "pairs": 117,
+    "mean_r": 0.121,
+    "median_r": 0.127,
+    "lowest": -0.653,
+    "shifted": 0.02,
+    "rank_r_of_size": 0.179,
+    "nodes": 3158924
+   }
+  }
+ },
+ "3 mm": {
+  "next sheet": {
+   "square": {
+    "pairs": 33,
+    "mean_r": 0.37,
+    "median_r": 0.362,
+    "lowest": 0.09,
+    "shifted": 0.003,
+    "rank_r_of_size": 0.34,
+    "nodes": 2916423
+   },
+   "mean": {
+    "pairs": 33,
+    "mean_r": 0.665,
+    "median_r": 0.683,
+    "lowest": 0.29,
+    "shifted": 0.007,
+    "rank_r_of_size": 0.514,
+    "nodes": 2918351
+   },
+   "stretch": {
+    "pairs": 33,
+    "mean_r": 0.745,
+    "median_r": 0.798,
+    "lowest": 0.235,
+    "shifted": 0.165,
+    "rank_r_of_size": 0.782,
+    "nodes": 2935796
+   }
+  },
+  "w041 against w042": {
+   "square": {
+    "r": 0.544,
+    "shifted": 0.014,
+    "rank_r_of_size": 0.509,
+    "nodes": 60091
+   },
+   "mean": {
+    "r": 0.767,
+    "shifted": 0.022,
+    "rank_r_of_size": 0.668,
+    "nodes": 60080
+   },
+   "stretch": {
+    "r": 0.643,
+    "shifted": 0.134,
+    "rank_r_of_size": 0.789,
+    "nodes": 60419
+   }
+  },
+  "HerculeX pairs": 34,
+  "windings met": 34,
+  "HerculeX trace against published trace": {
+   "square": {
+    "pairs": 84,
+    "mean_r": 0.401,
+    "median_r": 0.393,
+    "lowest": -0.081,
+    "shifted": 0.004,
+    "rank_r_of_size": 0.329,
+    "nodes": 1408015
+   },
+   "mean": {
+    "pairs": 84,
+    "mean_r": 0.713,
+    "median_r": 0.686,
+    "lowest": 0.029,
+    "shifted": 0.034,
+    "rank_r_of_size": 0.553,
+    "nodes": 1241507
+   },
+   "stretch": {
+    "pairs": 84,
+    "mean_r": 0.2,
+    "median_r": 0.212,
+    "lowest": -0.763,
+    "shifted": 0.036,
+    "rank_r_of_size": 0.258,
+    "nodes": 1458653
+   }
+  }
+ },
+ "6 mm": {
+  "next sheet": {
+   "square": {
+    "pairs": 33,
+    "mean_r": 0.383,
+    "median_r": 0.368,
+    "lowest": 0.103,
+    "shifted": 0.011,
+    "rank_r_of_size": 0.295,
+    "nodes": 2555022
+   },
+   "mean": {
+    "pairs": 33,
+    "mean_r": 0.739,
+    "median_r": 0.767,
+    "lowest": 0.294,
+    "shifted": 0.012,
+    "rank_r_of_size": 0.533,
+    "nodes": 2547813
+   },
+   "stretch": {
+    "pairs": 33,
+    "mean_r": 0.806,
+    "median_r": 0.873,
+    "lowest": 0.303,
+    "shifted": 0.252,
+    "rank_r_of_size": 0.828,
+    "nodes": 2570994
+   }
+  },
+  "w041 against w042": {
+   "square": {
+    "r": 0.541,
+    "shifted": 0.025,
+    "rank_r_of_size": 0.445,
+    "nodes": 54028
+   },
+   "mean": {
+    "r": 0.699,
+    "shifted": 0.026,
+    "rank_r_of_size": 0.586,
+    "nodes": 53696
+   },
+   "stretch": {
+    "r": 0.76,
+    "shifted": 0.196,
+    "rank_r_of_size": 0.837,
+    "nodes": 54382
+   }
+  },
+  "HerculeX pairs": 17,
+  "windings met": 18,
+  "HerculeX trace against published trace": {
+   "square": {
+    "pairs": 26,
+    "mean_r": 0.375,
+    "median_r": 0.377,
+    "lowest": 0.05,
+    "shifted": -0.007,
+    "rank_r_of_size": 0.229,
+    "nodes": 310412
+   },
+   "mean": {
+    "pairs": 26,
+    "mean_r": 0.644,
+    "median_r": 0.662,
+    "lowest": -0.073,
+    "shifted": 0.073,
+    "rank_r_of_size": 0.333,
+    "nodes": 219623
+   },
+   "stretch": {
+    "pairs": 26,
+    "mean_r": 0.326,
+    "median_r": 0.311,
+    "lowest": -0.634,
+    "shifted": -0.053,
+    "rank_r_of_size": 0.358,
+    "nodes": 319960
+   }
+  }
+ }
+}

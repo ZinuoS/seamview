@@ -1,0 +1,59 @@
+{
+ "note": "exploratory, added 28 Dec 2026 after the registered result; interval resamples pairs",
+ "steps": {
+  "-3": {
+   "pairs": 27,
+   "true_r": 0.246,
+   "wrong_r": -0.076,
+   "difference": 0.323,
+   "low": 0.194,
+   "high": 0.456,
+   "true_is_higher": 22
+  },
+  "-2": {
+   "pairs": 29,
+   "true_r": 0.255,
+   "wrong_r": 0.134,
+   "difference": 0.121,
+   "low": 0.026,
+   "high": 0.215,
+   "true_is_higher": 21
+  },
+  "-1": {
+   "pairs": 31,
+   "true_r": 0.265,
+   "wrong_r": 0.172,
+   "difference": 0.093,
+   "low": -0.016,
+   "high": 0.208,
+   "true_is_higher": 22
+  },
+  "+1": {
+   "pairs": 31,
+   "true_r": 0.28,
+   "wrong_r": 0.159,
+   "difference": 0.121,
+   "low": 0.003,
+   "high": 0.228,
+   "true_is_higher": 21
+  },
+  "+2": {
+   "pairs": 29,
+   "true_r": 0.289,
+   "wrong_r": 0.046,
+   "difference": 0.243,
+   "low": 0.125,
+   "high": 0.362,
+   "true_is_higher": 23
+  },
+  "+3": {
+   "pairs": 27,
+   "true_r": 0.318,
+   "wrong_r": -0.038,
+   "difference": 0.356,
+   "low": 0.228,
+   "high": 0.482,
+   "true_is_higher": 22
+  }
+ }
+}

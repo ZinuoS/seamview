@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+out/
+out*/
+demo/
+demo_out/
+demo_lens/
+result.csv
+result.png
+configs/DATA

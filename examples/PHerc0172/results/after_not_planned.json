@@ -1,0 +1,13 @@
+{
+ "note": "not planned; computed after the verdicts",
+ "pairs": 42,
+ "r_all": 0.6412,
+ "r_apart_more_than_0p04mm": 0.653,
+ "share_of_nodes_closer": 0.071,
+ "lowest_apart": 0.2143,
+ "r_of_ranks": 0.7244,
+ "lowest_of_ranks": 0.494,
+ "r_with_every_consecutive_pair": 0.6386,
+ "largest_single_shift": 0.2781,
+ "pairs_where_r_beats_every_single_shift": 42
+}

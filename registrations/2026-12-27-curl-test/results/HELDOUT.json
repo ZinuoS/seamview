@@ -1,0 +1,221 @@
+{
+ "registration_sha256": "d299ef05a0b4c7415a3094883c376b2a6a9dad00556b4690c7f181afc80af631",
+ "signed": "I, Zinuo Shi, have read REGISTRATION_curl_ink.md and sign it. sha256 d299ef05a0b4c7415a3094883c376b2a6a9dad00556b4690c7f181afc80af631",
+ "scored_utc": "2026-12-27 21:06:00",
+ "windings": [
+  "w059",
+  "w058",
+  "w057",
+  "w056",
+  "w055",
+  "w049",
+  "w048",
+  "w047",
+  "w045",
+  "w044",
+  "w043",
+  "w041",
+  "w040",
+  "w039",
+  "w038",
+  "w037",
+  "w036",
+  "w035",
+  "w034",
+  "w033"
+ ],
+ "params": {
+  "scroll": "PHerc. 0139",
+  "patch_mm": 10.0,
+  "loop_mm": 3.0,
+  "margin_mm": 2.0,
+  "measure": "q_coh",
+  "gap_mm": 1.0,
+  "min_apart": 6,
+  "match_tol_mm": 7.5,
+  "n_perm": 5000,
+  "boot": 2000,
+  "seed": 139,
+  "pass_p": 0.01,
+  "weak_p": 0.05,
+  "pass_effect": -0.08,
+  "void_min_windings": 15,
+  "void_min_patches": 250,
+  "seam_strip_mm": [
+   2.0,
+   17.0
+  ],
+  "pair_patch_mm": 5.0,
+  "pair_same_mm": 0.1,
+  "pair_ident_mm": 0.002,
+  "pair_same_frac": 0.8,
+  "pair_ident_frac": 0.2,
+  "pairs": [
+   [
+    "w041",
+    "w042"
+   ],
+   [
+    "w045",
+    "w046"
+   ]
+  ],
+  "rating_seed": 1391,
+  "rating_per_tercile": 2,
+  "rating_repeats_per_tercile": 8,
+  "rating_min_rated": 100,
+  "rating_min_retest": 0.4,
+  "pair_measure": "q_con"
+ },
+ "H1": {
+  "T": 0.03129606092886231,
+  "patches": 486,
+  "windings": 20,
+  "null_mean": 0.045595829645406954,
+  "null_sd": 0.05325425438574855,
+  "null_p05": -0.04054146058809523,
+  "null_p01": -0.07486602825556218,
+  "null_patches_mean": 416.8358,
+  "p_one_sided": 0.40011997600479904,
+  "n_perm": 5000,
+  "boot_lo": -0.06884810609295831,
+  "boot_hi": 0.1313793663654389,
+  "effect": -0.014299768716544647,
+  "quintile_gap": -0.037974295200991215,
+  "windings_with_6": 20,
+  "control_transposed": {
+   "T": -0.07766873441127244,
+   "null_mean": 0.06308254712599187,
+   "p_one_sided": 0.001998001998001998
+  },
+  "other_measures": {
+   "q_con": -0.02781295441499906,
+   "q_mean": 0.005501499581071641
+  },
+  "verdict": "MISS"
+ },
+ "S1": {
+  "beside_seam": {
+   "rho": 0.11597593582887701,
+   "n": 33,
+   "p_one_sided": 0.7431628418579072
+  },
+  "control_far_edges": {
+   "rho": 0.14171122994652408,
+   "n": 33,
+   "p_one_sided": 0.7819109044547773
+  },
+  "seams": 33
+ },
+ "S2": {
+  "w041|w042": {
+   "rho": 0.19387755102040816,
+   "n": 49,
+   "shifts": 78,
+   "null_mean": -0.017041076780818128,
+   "p_one_sided": 0.8481012658227848,
+   "patches_usable": 49,
+   "republished_share": 0.0
+  },
+  "w045|w046": {
+   "rho": 0.1847240322637456,
+   "n": 88,
+   "shifts": 108,
+   "null_mean": -0.010777755729577464,
+   "p_one_sided": 0.926605504587156,
+   "patches_usable": 88,
+   "republished_share": 0.01818181818181818
+  }
+ },
+ "secondary_p": {
+  "S1": 0.7431628418579072,
+  "S2": 0.8481012658227848
+ },
+ "secondary_p_holm_without_S3": {
+  "S1": 1.0,
+  "S2": 1.0
+ },
+ "seconds": 49.1,
+ "per_winding": [
+  {
+   "name": "w059",
+   "patches": 31
+  },
+  {
+   "name": "w058",
+   "patches": 32
+  },
+  {
+   "name": "w057",
+   "patches": 32
+  },
+  {
+   "name": "w056",
+   "patches": 32
+  },
+  {
+   "name": "w055",
+   "patches": 37
+  },
+  {
+   "name": "w049",
+   "patches": 25
+  },
+  {
+   "name": "w048",
+   "patches": 21
+  },
+  {
+   "name": "w047",
+   "patches": 22
+  },
+  {
+   "name": "w045",
+   "patches": 24
+  },
+  {
+   "name": "w044",
+   "patches": 24
+  },
+  {
+   "name": "w043",
+   "patches": 24
+  },
+  {
+   "name": "w041",
+   "patches": 24
+  },
+  {
+   "name": "w040",
+   "patches": 24
+  },
+  {
+   "name": "w039",
+   "patches": 21
+  },
+  {
+   "name": "w038",
+   "patches": 20
+  },
+  {
+   "name": "w037",
+   "patches": 18
+  },
+  {
+   "name": "w036",
+   "patches": 17
+  },
+  {
+   "name": "w035",
+   "patches": 9
+  },
+  {
+   "name": "w034",
+   "patches": 24
+  },
+  {
+   "name": "w033",
+   "patches": 25
+  }
+ ]
+}

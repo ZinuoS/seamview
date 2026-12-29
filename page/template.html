@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A rolled sheet traced, flattened and joined</title>
+<style>
+/*__FONT__*/
+:root { --bench:#d9dedb; --plate:#eef1ee; --text:#15181c; --dim:#566067; --rule:#b3bcb9; --carbon:#2b2e33; --signal:#f4ecd6; --a:#1d4f9e; --b:#b5491b; --mid:#7b858a; --fs:15px; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:var(--bench); color:var(--text); overflow:hidden; }
+body { font:var(--fs)/1.4 "Literata", Georgia, "Times New Roman", serif; font-variant-numeric:tabular-nums lining-nums; }
+#c { display:block; position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+#ov { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+.lab { position:absolute; left:0; top:0; white-space:nowrap; font-size:.8em; color:var(--dim); will-change:transform; visibility:hidden; }
+.lab.k { color:var(--text); font-weight:600; background:var(--bench); padding:0 5px; }
+.lab.dup, .lab.gap { color:var(--b); }
+.bar { position:absolute; left:0; top:0; height:2px; background:var(--text); box-shadow:0 0 0 3px var(--bench); transform-origin:0 50%; visibility:hidden; }
+.bar::before, .bar::after { content:""; position:absolute; top:-4px; width:2px; height:10px; background:var(--text); }
+.bar::before { left:0; } .bar::after { right:0; }
+header { position:fixed; left:0; top:0; right:0; padding:14px 18px 18px; pointer-events:none; background:linear-gradient(to bottom, var(--bench) 62%, rgba(217,222,219,0)); }
+h1 { margin:0; font-size:1.25em; font-weight:600; line-height:1.2; letter-spacing:-.005em; max-width:24em; }
+header p { margin:.25em 0 0; color:var(--dim); font-size:.82em; max-width:38em; }
+#legend { position:fixed; right:18px; top:14px; display:flex; flex-direction:column; gap:3px; font-size:.8em; color:var(--dim); text-align:right; pointer-events:none; }
+#legend span { display:inline-flex; align-items:center; justify-content:flex-end; gap:7px; }
+#legend i { width:22px; height:10px; display:inline-block; border:1px solid rgba(21,24,28,.35); }
+#dock { position:fixed; left:0; right:0; bottom:0; padding:10px 18px max(12px, env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--bench) 72%, rgba(217,222,219,0)); }
+#cap { margin:0 0 8px; font-size:1.28em; line-height:1.25; min-height:2.5em; display:flex; align-items:flex-end; max-width:34em; text-wrap:balance; }
+#ctl { display:flex; align-items:center; gap:12px; }
+button { font:inherit; color:var(--text); background:var(--plate); border:1px solid var(--text); border-radius:2px; padding:.35em .9em; cursor:pointer; }
+button:hover { background:#fff; } button:focus-visible, input:focus-visible, #chart g:focus-visible { outline:3px solid var(--a); outline-offset:2px; }
+#play { min-width:5.2em; }
+#track { flex:1 1 auto; position:relative; padding-bottom:1.35em; min-width:0; }
+#sl { width:100%; margin:0; accent-color:var(--text); display:block; }
+#track button.ch { position:absolute; bottom:0; transform:translateX(0); font-size:.78em; padding:0 .1em; border:0; background:none; color:var(--dim); white-space:nowrap; }
+#track button.ch[aria-current="true"] { color:var(--text); font-weight:600; }
+#track button.ch .num { display:none; }
+#track button.ch::before { content:""; position:absolute; left:0; top:-7px; width:1px; height:6px; background:var(--dim); }
+label.t { display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:.86em; cursor:pointer; } label.t input { accent-color:var(--text); margin:0; width:1.05em; height:1.05em; }
+#panel { position:fixed; right:18px; top:92px; width:372px; max-height:calc(100% - 92px - 150px); overflow:auto; background:var(--plate); border:1px solid var(--text); padding:13px 15px 12px; opacity:0; visibility:hidden; }
+#panel.on { visibility:visible; }
+#panel h2 { margin:0 0 .5em; font-size:1.06em; font-weight:600; line-height:1.25; }
+#panel p { margin:.5em 0 0; font-size:.82em; color:var(--dim); line-height:1.38; }
+#bars { width:100%; border-collapse:collapse; font-size:.86em; }
+#bars td { padding:2px 0; vertical-align:middle; } #bars td.n { text-align:right; width:3.6em; font-weight:600; } #bars td.g { width:34%; padding:0 8px; }
+#bars .tr { height:9px; position:relative; border-left:1px solid var(--text); } #bars .tr b { position:absolute; top:0; bottom:0; left:0; background:var(--mid); } #bars tr.m .tr b { background:var(--a); }
+#chart { display:block; width:100%; height:auto; margin-top:8px; } #chart text { fill:var(--dim); font-size:9.5px; font-family:inherit; } #chart g { cursor:pointer; outline-offset:0; }
+#chart rect.hit { fill:transparent; } #chart g:hover rect.hit { fill:rgba(21,24,28,.07); }
+#key { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:.78em; color:var(--dim); margin-top:4px; } #key i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+#panel.insp #pnote, #panel.insp #key { display:none; }
+#insp { display:none; margin-top:8px; border-top:1px solid var(--rule); padding-top:7px; }
+#insp .hd { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:.88em; font-weight:600; } #insp button { padding:0 .5em; font-size:.85em; font-weight:400; }
+#ic { display:block; width:100%; height:auto; margin-top:5px; background:var(--carbon); }
+#insp .k { display:flex; justify-content:space-between; font-size:.76em; margin-top:2px; }
+#lens { position:fixed; right:18px; top:92px; width:372px; max-height:calc(100% - 92px - 150px); overflow:auto; background:#1d2024; color:#e9ece6; border:1px solid #1d2024; padding:14px 16px 13px; display:none; }
+#lens.on { display:block; }
+#lens h2 { margin:0 0 .35em; font-size:1.06em; font-weight:600; line-height:1.25; color:#fff; }
+#lens p { margin:.55em 0 0; font-size:.82em; line-height:1.4; color:#b9c0bd; } #lens p.say { font-size:.98em; color:#fff; line-height:1.32; min-height:4em; }
+#lens p b { color:#fff; font-weight:600; }
+#lens .ramp { height:12px; margin-top:10px; background:linear-gradient(to right,#7fd4ff,#2f7fd6 22%,#2b2e33 50%,#f08a1c 78%,#ffd257); }
+#lens .rk { display:flex; justify-content:space-between; font-size:.76em; color:#b9c0bd; margin-top:3px; }
+#lens .seg { display:flex; gap:0; margin-top:10px; align-items:center; font-size:.84em; } #lens .seg span { margin-right:9px; color:#b9c0bd; }
+#lens .seg button { background:none; color:#e9ece6; border:1px solid #6d7673; border-right-width:0; border-radius:0; padding:.22em .7em; } #lens .seg button:last-of-type { border-right-width:1px; }
+#lens .seg button[aria-pressed="true"] { background:#f4ecd6; color:#15181c; border-color:#f4ecd6; }
+#lens .seg button:focus-visible { outline:3px solid #ffd257; }
+#lens svg { display:block; width:100%; height:auto; margin-top:10px; } #lens svg text { fill:#b9c0bd; font-size:9.5px; font-family:inherit; }
+#lens .model { display:inline-block; border:1px solid #f08a1c; color:#ffd257; font-size:.74em; padding:0 .45em; margin-left:.5em; vertical-align:2px; font-weight:400; }
+.lz { display:flex; gap:0; } .lz button { border-radius:0; padding:.35em .75em; } .lz button + button { border-left-width:0; }
+.lz button[aria-pressed="true"] { background:#1d2024; color:#fff; }
+body.lens-on #legend { display:none; }
+body.lens-on { --bench:#15181c; --plate:#22262b; --text:#eef1ee; --dim:#a3adaf; --rule:#3a4045; }
+body.lens-on button:hover { background:#30363c; } body.lens-on .lz button[aria-pressed="true"] { background:#f4ecd6; color:#15181c; }
+body.lens-on header { background:linear-gradient(to bottom, #15181c 62%, rgba(21,24,28,0)); } body.lens-on #dock { background:linear-gradient(to top, #15181c 72%, rgba(21,24,28,0)); }
+body.lens-on .bar { background:#eef1ee; box-shadow:0 0 0 3px #15181c; } body.lens-on .bar::before, body.lens-on .bar::after { background:#eef1ee; }
+body.lens-on #sl { accent-color:#f4ecd6; }
+#msg { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:40px; text-align:center; background:var(--bench); z-index:5; font-size:1.1em; }
+#credits { display:none; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+@media (max-width:820px), (max-aspect-ratio:1/1) {
+  :root { --fs:13.5px; }
+  #track button.ch .full { display:none; } #track button.ch .num { display:inline; padding:0 .5em; }
+  #legend { display:none; } header p { display:none; } h1 { font-size:1.1em; }
+  #panel { left:10px; right:10px; width:auto; top:auto; bottom:158px; max-height:46%; padding:10px 12px; }
+  #lens { left:10px; right:10px; width:auto; top:auto; bottom:176px; max-height:40%; padding:10px 12px; } #lens p.say { min-height:0; } #lens .hideS { display:none; }
+  #ctl { flex-wrap:wrap; gap:8px 10px; } #track { flex:1 1 100%; order:-1; } #cap { font-size:1.12em; min-height:2.6em; }
+  #dock { padding-left:12px; padding-right:12px; }
+}
+/* film mode: no controls, larger type, a caption band and a credits card */
+body.film #ctl, body.film header p { display:none; }
+body.film { --fs:22px; }
+body.film header { padding:34px 44px 30px; } body.film #legend { right:44px; top:38px; display:flex; }
+body.film #dock { padding:0 44px 40px; background:linear-gradient(to top, var(--bench) 60%, rgba(217,222,219,0)); }
+body.film #cap { font-size:1.55em; min-height:2.6em; max-width:30em; }
+body.film #panel { right:44px; width:560px; max-height:none; overflow:visible; }
+body.film #panel { top:132px; } body.film #panel.insp #bars { display:none; } body.film.wide #dock { right:auto; width:60%; background:none; } body.film #cap { display:inline-flex; background:var(--bench); padding:.25em .5em .3em; margin-left:-.5em; }
+body.film.tall #pnote { display:none; } body.film.tall #panel.insp #bars, body.film.tall #panel.insp #chart { display:none; } body.film.tall #ic { width:78%; }
+body.film #ix { display:none; }
+body.film.lens-on #legend { display:none; } body.film #lens .keys { display:none; }
+body.film #lens { right:44px; width:600px; top:132px; max-height:none; overflow:visible; } body.film #lens .seg { display:none; }
+body.film.tall #lens { left:44px; right:44px; width:auto; top:auto; bottom:330px; } body.film.tall #lens .hideS { display:none; }
+@media (max-height:1500px) { body.film.tall #ic { width:64%; } body.film.tall #lens { bottom:250px; } body.film.tall #lens #curlNote, body.film.tall #lens #unNote { display:none; } }
+body.film.tall { --fs:27px; } body.film.tall #legend { display:none; }
+body.film.tall #panel { left:44px; right:44px; width:auto; top:auto; bottom:330px; }
+body.film.tall #cap { min-height:3.9em; }
+body.film #credits { position:fixed; inset:0; z-index:4; background:var(--bench); display:flex; flex-direction:column; justify-content:center; padding:0 9%; opacity:0; visibility:hidden; }
+body.film #credits.on { opacity:1; visibility:visible; }
+#credits h2 { font-size:1.7em; font-weight:600; margin:0 0 .7em; line-height:1.15; max-width:20em; } #credits p { margin:0 0 .65em; max-width:36em; font-size:1em; } #credits p.s { color:var(--dim); font-size:.86em; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Three-dimensional view of the traced windings of a rolled sheet. Use the slider or the arrow keys to move between rolled and flattened."></canvas>
+<div id="ov" aria-hidden="true"></div>
+<header>
+  <h1 id="h1">A rolled sheet traced, flattened and joined</h1>
+  <p id="sub"></p>
+</header>
+<div id="legend">
+  <span>carbonised sheet, traced surface <i style="background:#2b2e33"></i></span>
+  <span>ink prediction, high <i style="background:#f4ecd6"></i></span>
+  <span>no prediction published here <i style="background:#8f999c"></i></span>
+</div>
+<aside id="panel" aria-label="Seam measure">
+  <h2>Does the row pattern of the ink signal carry across the seams?</h2>
+  <table id="bars" aria-label="Mean correlation r in four settings"></table>
+  <svg id="chart" role="group" aria-label="Correlation at each of the 34 seams, outer to inner, with the 5 to 95 per cent range of its shifted control"></svg>
+  <div id="key"></div>
+  <p id="pnote"></p>
+  <div id="insp"><div class="hd"><span id="i0"></span><button id="ix" type="button">close</button></div>
+    <canvas id="ic" width="640" height="460"></canvas>
+    <div class="k"><span id="ia"></span><span id="ib"></span><span style="color:var(--dim)">row profiles</span></div></div>
+</aside>
+<aside id="lens" aria-label="Lens" aria-live="polite">
+  <div id="lensCurl">
+    <h2>Where the traced surface is not just a bent sheet</h2>
+    <p class="say" id="curlSay"></p>
+    <div class="ramp" role="img" aria-label="Colour scale: blue for saddle-like, dark for none, orange for dome-like"></div>
+    <div class="rk"><span id="rk0"></span><span>0°</span><span id="rk1"></span></div>
+    <div class="seg" role="group" aria-label="Size of the loop"><span>loop</span><button type="button" data-m="2"></button><button type="button" data-m="4"></button><button type="button" data-m="8"></button></div>
+    <p id="curlNote"></p>
+    <p class="hideS" id="curlNote2"></p>
+    <p class="hideS keys">Keys: C curl, U unseen, [ and ] loop size, W A S D move the loop, R carry the arrow again, Esc close.</p>
+  </div>
+  <div id="lensUnseen">
+    <h2>Turns not in the published set<span class="model">a model</span></h2>
+    <p class="say" id="unSay"></p>
+    <svg id="unBar" viewBox="0 0 340 54" role="img"></svg>
+    <svg id="unErr" class="hideS" viewBox="0 0 340 118" role="img"></svg>
+    <p id="unNote"></p>
+  </div>
+</aside>
+<div id="dock">
+  <p id="cap" aria-live="polite"></p>
+  <div id="ctl">
+    <button id="play" type="button">Play</button>
+    <div id="track"><input id="sl" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the sequence, from rolled to joined"></div>
+    <div class="lz" role="group" aria-label="Lenses"><button id="bCurl" type="button" aria-pressed="false" title="Key C">Curl</button><button id="bUn" type="button" aria-pressed="false" title="Key U">Unseen</button></div>
+    <label class="t"><input id="tgI" type="checkbox"> ink</label>
+    <label class="t"><input id="tgL" type="checkbox" checked> labels</label>
+  </div>
+</div>
+<section id="credits" aria-hidden="true">
+  <h2 id="crh"></h2>
+  <p id="crd"></p>
+  <p>Joins by surface geometry, seam measure and drawing: made with seamview (Zinuo Shi, 2026).</p>
+  <p class="s">The unrolling is a drawn interpolation between two real sets of coordinates, not a physical simulation. The strip is cut into five rows to fit the frame. The curl map is exploratory; the gold turns are a model, not data. Nothing shown is interpreted.</p>
+</section>
+<div id="msg">Loading the surfaces.</div>
+<script id="data" type="application/json">/*__DATA__*/</script>
+<!--__THREE__-->
+<script>
+(async function () {
+'use strict';
+const $ = id => document.getElementById(id), msg = $('msg');
+const fail = t => { msg.style.display = 'flex'; msg.textContent = t; };
+if (!window.THREE) return fail('The 3D library did not load, so the view cannot start.');
+const THREE = window.THREE, OrbitControls = THREE.OrbitControls;
+const QS = new URLSearchParams(location.search), HASH = location.hash.replace('#', '');
+const FILM = QS.get('film') || (HASH === 'film-wide' ? 'wide' : HASH === 'film-tall' ? 'tall' : '');
+if (FILM) document.body.classList.add('film', FILM);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !FILM;
+
+// ---------- data ----------
+let D;
+try { const inl = $('data').textContent; D = inl.length > 100 ? JSON.parse(inl) : await (await fetch('unroll_data.json')).json(); }
+catch (e) { return fail('The surface data could not be loaded.'); }
+const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const clamp01 = x => Math.min(Math.max(x, 0), 1), smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t;
+const minus = (x, d) => (x < 0 ? '\u2212' : '') + Math.abs(x).toFixed(d === undefined ? 2 : d);
+const WI = {}; D.W.forEach((w, i) => { WI[w.w] = i; if (!(w.twin >= 0)) w.twin = -1; });
+const wName = c => D.W[WI[c]].name, isTwin = w => w.twin >= 0;
+D.joins = D.joins.filter(j => j.r !== null && j.r !== undefined);
+const ROWS = D.rows, ROWLEN = D.rowlen, PITCH = D.pitch, ZLO = D.z[0], ZHI = D.z[1], CELL = D.cell;
+const SC = Math.max(D.stats.dia / 35, (ZHI - ZLO) / 75, 0.3);          // framings were set on a roll 35 mm across; other sizes scale them
+const ROLL = { x: -48 * SC, z: 46 * SC };                    // where the roll stands in the scene, in mm: left of the sheet and in front of it
+const NK = 9;
+document.title = D.name + ': a rolled sheet traced, flattened and joined'; $('h1').textContent = document.title; $('crh').textContent = D.name + ', traced, flattened and joined'; $('crd').textContent = D.credits || '';
+$('sub').textContent = (D.credits ? D.credits + ' ' : '') + 'The motion is a drawn interpolation between two real sets of coordinates, not a physical simulation.';                                      // keyframes of the unbending
+
+// ---------- three ----------
+const canvas = $('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return fail('This view needs WebGL, which this browser or device does not provide. The film and the stills show the same sequence.'); }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setClearColor(0xd9dedb, 1);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(22, 1, 5, 20000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = !REDUCED; controls.dampingFactor = 0.12; controls.zoomSpeed = 1.2; controls.enableKeys = false;
+
+const G = { uInk: { value: 0 }, uSel: { value: -1 }, uCurl: { value: 0 }, uHmax: { value: 12 } };
+const VERT = `
+  attribute vec4 aK0, aK1, aK2, aK3, aK4; attribute float aK5, aH, aHok; attribute vec2 aF;
+  uniform float uU, uV, uS, uPhi, uLift; uniform vec3 uA0, uA1;
+  varying float vXf, vS, vV, vH, vHok; varying vec2 vUv; varying vec3 vView;
+  vec2 key(float u) {
+    float f = clamp(u, 0.0, 1.0) * 8.0; float i = min(floor(f), 7.0); float t = f - i; vec2 a, b;
+    if (i < 0.5) { a = aK0.xy; b = aK0.zw; } else if (i < 1.5) { a = aK0.zw; b = aK1.xy; } else if (i < 2.5) { a = aK1.xy; b = aK1.zw; } else if (i < 3.5) { a = aK1.zw; b = aK2.xy; }
+    else if (i < 4.5) { a = aK2.xy; b = aK2.zw; } else if (i < 5.5) { a = aK2.zw; b = aK3.xy; } else if (i < 6.5) { a = aK3.xy; b = aK3.zw; } else { a = aK3.zw; b = aK4.xy; }
+    return mix(a, b, t);
+  }
+  vec3 place() {
+    vec2 q = key(uU);
+    float xi = mix(q.x, aF.x, uS), eta = mix(q.y, 0.0, uS), y = mix(aK5, aF.y, uV);
+    float al = uPhi * (1.0 - uV), c = cos(al), s = sin(al);
+    vec3 an = mix(uA0, uA1, uV); an.z += uLift * sin(3.14159265 * uV);
+    vXf = aK4.z; vS = uS; vV = uV; vH = aH; vHok = aHok;
+    return vec3(an.x + xi * c - eta * s, y, an.z - xi * s - eta * c);
+  }
+`;
+const FRAG = `
+  uniform float uL, uR, uInk, uSel, uId, uTone, uDup, uCurl, uHmax; uniform sampler2D uMap;
+  varying float vXf, vS, vV, vH, vHok; varying vec2 vUv; varying vec3 vView;
+  void main() {
+    if (vS > 0.5 && (vXf < uL || vXf > uR)) discard;                 // once flat, the overlap with the next winding is cut at the seam
+    vec3 n = normalize(cross(dFdx(vView), dFdy(vView))); float d = abs(dot(n, normalize(vec3(0.30, 0.42, 0.86))));
+    float v = texture2D(uMap, vUv).r * 255.0, ink = smoothstep(0.14, 0.80, (v - 60.0) / 195.0) * uInk;
+    vec3 carbon = vec3(0.165, 0.178, 0.198) * uTone;
+    if (uDup > 0.5) carbon = mix(carbon, vec3(0.71, 0.29, 0.11), 0.42 * vV);
+    if (uSel > -0.5) carbon = abs(uId - uSel) < 0.5 ? mix(carbon, vec3(0.114, 0.31, 0.62), 0.55) : carbon;
+    vec3 col = mix(carbon, vec3(0.957, 0.925, 0.84), ink) * (0.50 + 0.62 * d);
+    if (v < 40.0 && uInk > 0.0) col = mix(col, vec3(0.56, 0.60, 0.612) * (0.80 + 0.22 * d), uInk);
+    if (uCurl > 0.0) {                                               // curl lens: holonomy of a small loop about this place, blue for saddle-like, orange for dome-like
+      float h = vH / uHmax, t = clamp(abs(h), 0.0, 1.0), e = sqrt(t);
+      vec3 hue = h < 0.0 ? mix(vec3(0.184, 0.498, 0.839), vec3(0.498, 0.831, 1.0), t) : mix(vec3(0.941, 0.541, 0.11), vec3(1.0, 0.824, 0.341), t);
+      vec3 base = vec3(0.115, 0.125, 0.14) * (0.62 + 0.5 * d);
+      vec3 cc = vHok < 0.999 ? vec3(0.30, 0.32, 0.33) * (0.7 + 0.3 * d) : mix(base, hue * (0.86 + 0.14 * d), e);
+      col = mix(col, cc, uCurl);
+    }
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+// Each winding: its published nodes (rolled), its own flat grid, and nine in-between shapes in which the bend of each row is scaled down to zero.
+const order = D.W.filter(w => !isTwin(w)).map(w => w.w), FIRST = order[0], LAST = order[order.length - 1], TWINS = D.W.filter(isTwin).map(w => w.w), GAP = (D.gaps || [])[0] || null;        // laid order, outer to inner
+const WM = D.W.map((w, wi) => {
+  const q = new Int16Array(bytes(w.pos)), nr = w.ri.length, nc = w.ci.length, n = nr * nc, ok = new Uint8Array(n), P = D.pos_scale;
+  const mx = new Float64Array(nc), my = new Float64Array(nc), cnt = new Uint16Array(nc);
+  for (let r = 0, k = 0; r < nr; r++) for (let c = 0; c < nc; c++, k++) { if (q[3 * k] === -32768) continue; ok[k] = 1; mx[c] += q[3 * k] * P; my[c] += q[3 * k + 1] * P; cnt[c]++; }
+  const have = []; for (let c = 0; c < nc; c++) if (cnt[c]) { mx[c] /= cnt[c]; my[c] /= cnt[c]; have.push(c); }
+  for (let c = 0; c < nc; c++) if (!cnt[c]) {       // a column with no traced node: carry the midline through it
+    let a = -1, b = -1; for (const h of have) { if (h < c) a = h; else if (b < 0) b = h; }
+    if (a < 0) { mx[c] = mx[b]; my[c] = my[b]; } else if (b < 0) { mx[c] = mx[a]; my[c] = my[a]; } else { const t = (c - a) / (b - a); mx[c] = lerp(mx[a], mx[b], t); my[c] = lerp(my[a], my[b], t); } }
+  const seg = new Float64Array(nc - 1), len = new Float64Array(nc - 1);
+  for (let c = 0; c < nc - 1; c++) { const dx = mx[c + 1] - mx[c], dy = my[c + 1] - my[c]; len[c] = Math.hypot(dx, dy); let a = len[c] > 1e-9 ? Math.atan2(dy, dx) : (c ? seg[c - 1] : 0);
+    if (c) { while (a - seg[c - 1] > Math.PI) a -= 2 * Math.PI; while (a - seg[c - 1] < -Math.PI) a += 2 * Math.PI; } seg[c] = a; }
+  const phi = new Float64Array(nc); for (let c = 0; c < nc; c++) { let s = 0, m = 0; for (let j = Math.max(c - 3, 0); j <= Math.min(c + 2, nc - 2); j++) { s += seg[j]; m++; } phi[c] = s / m; }
+  let c0 = 0; for (let c = 1; c < nc; c++) if (my[c] > my[c0]) c0 = c;      // anchor: the column furthest from the viewer, so the sheet opens towards the wall behind the roll
+  const phi0 = phi[c0];
+  const K = [], pos = new Float32Array(3 * n), aF = new Float32Array(2 * n), aK5 = new Float32Array(n), uv = new Float32Array(2 * n);
+  for (let j = 0; j < 4; j++) K.push(new Float32Array(4 * n)); K.push(new Float32Array(4 * n));
+  const ax = new Float64Array(n), bx = new Float64Array(n);                 // offset of each node from the midline, along and across the sheet
+  for (let r = 0, k = 0; r < nr; r++) for (let c = 0; c < nc; c++, k++) { if (!ok[k]) continue; const dx = q[3 * k] * P - mx[c], dy = q[3 * k + 1] * P - my[c], co = Math.cos(phi[c]), si = Math.sin(phi[c]); ax[k] = co * dx + si * dy; bx[k] = -si * dx + co * dy; }
+  const sx = new Float64Array(nc), sy = new Float64Array(nc);
+  for (let j = 0; j < NK; j++) {
+    const u = j / (NK - 1), g = 1 - u; sx[c0] = 0; sy[c0] = 0;
+    for (let c = c0; c < nc - 1; c++) { const a = g * (seg[c] - phi0); sx[c + 1] = sx[c] + len[c] * Math.cos(a); sy[c + 1] = sy[c] + len[c] * Math.sin(a); }
+    for (let c = c0 - 1; c >= 0; c--) { const a = g * (seg[c] - phi0); sx[c] = sx[c + 1] - len[c] * Math.cos(a); sy[c] = sy[c + 1] - len[c] * Math.sin(a); }
+    const arr = K[j >> 1], o = (j & 1) * 2;
+    for (let r = 0, k = 0; r < nr; r++) for (let c = 0; c < nc; c++, k++) { if (!ok[k]) continue; const a = g * (phi[c] - phi0), co = Math.cos(a), si = Math.sin(a);
+      arr[4 * k + o] = sx[c] + ax[k] * co - bx[k] * si; arr[4 * k + o + 1] = sy[c] + ax[k] * si + bx[k] * co; }
+  }
+  const xf0 = w.x + w.ci[c0] * CELL;
+  for (let r = 0, k = 0; r < nr; r++) for (let c = 0; c < nc; c++, k++) { if (!ok[k]) continue;
+    const xf = w.x + w.ci[c] * CELL; K[4][4 * k + 2] = xf; aF[2 * k] = xf - xf0; aF[2 * k + 1] = w.z - w.ri[r] * CELL + w.shift[1]; aK5[k] = q[3 * k + 2] * P;
+    pos[3 * k] = q[3 * k] * P + ROLL.x; pos[3 * k + 1] = aK5[k]; pos[3 * k + 2] = -q[3 * k + 1] * P + ROLL.z; uv[2 * k] = w.ci[c] / w.wd; uv[2 * k + 1] = w.ri[r] / w.h; }
+  const tri = [], ln = [], cellOk = (r, c) => r >= 0 && c >= 0 && r < nr - 1 && c < nc - 1 && ok[r * nc + c] && ok[r * nc + c + 1] && ok[(r + 1) * nc + c] && ok[(r + 1) * nc + c + 1];
+  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) { const a = r * nc + c, k = cellOk(r, c); if (k) tri.push(a, a + 1, a + nc + 1, a, a + nc + 1, a + nc);
+    if (c < nc - 1 && !!k !== !!cellOk(r - 1, c)) ln.push(a, a + 1); if (r < nr - 1 && !!k !== !!cellOk(r, c - 1)) ln.push(a, a + nc); }
+  const g = new THREE.BufferGeometry(), at = (nm, a, k) => g.setAttribute(nm, new THREE.BufferAttribute(a, k));
+  at('position', pos, 3); at('aK0', K[0], 4); at('aK1', K[1], 4); at('aK2', K[2], 4); at('aK3', K[3], 4); at('aK4', K[4], 4); at('aK5', aK5, 1); at('aF', aF, 2); at('uv', uv, 2); const aH = new Float32Array(n), aHok = new Float32Array(n); at('aH', aH, 1); at('aHok', aHok, 1);
+  g.setIndex(tri); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7);
+  const img = new Image(), tex = new THREE.Texture(img); tex.format = THREE.RedFormat; tex.flipY = false; tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const ready = new Promise((res, rej) => { img.onload = () => { tex.needsUpdate = true; res(); }; img.onerror = rej; }); img.src = 'data:image/jpeg;base64,' + w.tex;
+  let al = phi0 % (2 * Math.PI); if (al > Math.PI) al -= 2 * Math.PI; if (al < -Math.PI) al += 2 * Math.PI;
+  const rank = isTwin(w) ? -1 : order.indexOf(w.w);
+  const uniforms = Object.assign({}, G, { uU: { value: 0 }, uV: { value: 0 }, uS: { value: 0 }, uPhi: { value: al }, uLift: { value: 26 },
+    uA0: { value: new THREE.Vector3(mx[c0] + ROLL.x, 0, -my[c0] + ROLL.z) }, uA1: { value: new THREE.Vector3(xf0 + w.shift[0], 0, 0) },
+    uL: { value: w.l }, uR: { value: w.r }, uId: { value: wi }, uDup: { value: isTwin(w) ? 1 : 0 }, uTone: { value: 1 + (w.w % 2 ? 0.07 : -0.07) }, uMap: { value: tex } });
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms, side: THREE.DoubleSide, polygonOffset: isTwin(w), polygonOffsetFactor: -1, polygonOffsetUnits: -1, extensions: { derivatives: true },
+    vertexShader: VERT + 'void main() { vec3 p = place(); vUv = uv; vView = (modelViewMatrix * vec4(p, 1.0)).xyz; gl_Position = projectionMatrix * vec4(vView, 1.0); }', fragmentShader: FRAG }));
+  mesh.frustumCulled = false; scene.add(mesh);
+  { const gl = new THREE.BufferGeometry(); for (const k of ['position', 'aK0', 'aK1', 'aK2', 'aK3', 'aK4', 'aK5', 'aF']) gl.setAttribute(k, g.getAttribute(k)); gl.setIndex(ln);   // the rim of each winding, so the spiral shows from above
+    const o = new THREE.LineSegments(gl, new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false,
+      vertexShader: VERT + 'void main() { vec3 p = place(); vec4 v = modelViewMatrix * vec4(p, 1.0); v.z += 0.08; gl_Position = projectionMatrix * v; }',
+      fragmentShader: 'varying float vS; void main() { float a = 0.62 * (1.0 - vS); if (a < 0.01) discard; gl_FragColor = vec4(0.80, 0.84, 0.83, a); }' })); o.frustumCulled = false; scene.add(o); }
+  // checks kept for the console and the notes: how far the anchor's tangent is from the sheet's x axis, and whether the anchor normal points out of the roll
+  const outward = (-Math.sin(phi0) * mx[c0] + Math.cos(phi0) * my[c0]) > 0;
+  return { w, mesh, uniforms, img, ready, rank, al, outward, nr, nc, ok, pos, aF, xf: K[4], aH, aHok, geo: g, top: w.top + w.shift[1], bot: w.bot + w.shift[1], xl: w.l + w.shift[0], xr: w.r + w.shift[0], width: w.r - w.l };
+});
+try { await Promise.all(WM.map(m => m.ready)); } catch (e) { return fail('The ink prediction images could not be decoded.'); }
+
+// ---------- seams, the untraced turn, the 15 mm strips of the measure ----------
+const cls = j => !j.primary ? 3 : j.p < 0.05 ? 0 : j.pct >= 0.5 ? 1 : 2;      // 0 clears its own control, 1 above the middle of it, 2 below the middle, 3 not a real join
+const CLS = [[0.082, 0.094, 0.11], [0.54, 0.58, 0.596], [0.71, 0.29, 0.11], [0.71, 0.29, 0.11]], CLSHEX = ['#15181c', '#8a9498', '#b5491b', '#b5491b'], SIDE = [[0.114, 0.31, 0.62], [0.76, 0.56, 0.06]], SIDEHEX = ['#1d4f9e', '#c28f10'];
+function quads(list) {                              // list of [x0, y0, x1, y1, r, g, b]
+  const n = list.length, P = new Float32Array(12 * n), C = new Float32Array(12 * n), I = [];
+  list.forEach((q, i) => { P.set([q[0], q[1], 0.06, q[2], q[1], 0.06, q[2], q[3], 0.06, q[0], q[3], 0.06], 12 * i); for (let k = 0; k < 4; k++) C.set([q[4], q[5], q[6]], 12 * i + 3 * k); I.push(4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(I);
+  const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); o.frustumCulled = false; o.renderOrder = 3; scene.add(o); return o;
+}
+const seamQ = [], lineQ = [];
+D.joins.forEach(j => { const k = cls(j), col = CLS[k];
+  for (const [w, x] of [[D.W[WI[j.a]], D.W[WI[j.a]].r], [D.W[WI[j.b]], D.W[WI[j.b]].l]]) { const X = x + w.shift[0], t = w.top + w.shift[1], b = w.bot + w.shift[1];
+    seamQ.push([X - 0.9, t + 1.2, X + 0.9, t + 6.2, ...col], [X - 0.9, b - 6.2, X + 0.9, b - 1.2, ...col]); if (j.primary) lineQ.push([X - 0.14, b, X + 0.14, t, 0.93, 0.945, 0.93]); } });
+const seamMesh = quads(seamQ), lineMesh = quads(lineQ);
+const gapQ = []; if (GAP) { const [a, b] = GAP.x, w = D.W[WI[GAP.w]], sx = GAP.shift[0], sy = GAP.shift[1], y0 = w.bot + sy, y1 = w.top + sy, c = CLS[3];
+  for (let x = a; x < b - 1; x += 4) for (const y of [y0, y1]) gapQ.push([x + sx, y - 0.25, Math.min(x + 2.2, b) + sx, y + 0.25, ...c]);
+  for (let y = y0; y < y1 - 1; y += 4) for (const x of [a + 0.3, b - 0.3]) gapQ.push([x + sx - 0.25, y, x + sx + 0.25, Math.min(y + 2.2, y1), ...c]); }
+const gapMesh = quads(gapQ);
+let stripMesh = null;
+function showStrips(i) {
+  if (stripMesh) { scene.remove(stripMesh); stripMesh.geometry.dispose(); stripMesh = null; }
+  if (i < 0) return; const j = D.joins[i], Q = [], fr = (x0, x1, y0, y1, c) => { const t = 0.45; Q.push([x0, y0 - t, x1, y0, ...c], [x0, y1, x1, y1 + t, ...c], [x0 - t, y0 - t, x0, y1 + t, ...c], [x1, y0 - t, x1 + t, y1 + t, ...c]); };
+  const A = D.W[WI[j.a]], B = D.W[WI[j.b]];
+  fr(A.r - 16 + A.shift[0], A.r - 1 + A.shift[0], A.bot + A.shift[1], A.top + A.shift[1], SIDE[0]); fr(B.l + 1 + B.shift[0], B.l + 16 + B.shift[0], B.bot + B.shift[1], B.top + B.shift[1], SIDE[1]);
+  stripMesh = quads(Q); stripMesh.material.opacity = 1;
+}
+
+// ---------- the sequence ----------
+const CH = [0, 0.13, 0.33, 0.60, 0.73, 1], CHN = ['Rolled', 'One winding', 'Joined', 'Ink signal', 'Seams'];
+// the two seams shown close are chosen by rule, not by eye: the highest r; and, of the seams below the middle of their own control, the one nearest its control mean
+const PRIM = D.joins.map((j, i) => i).filter(i => D.joins[i].primary);
+const BEST = PRIM.reduce((a, i) => D.joins[i].r > D.joins[a].r ? i : a, PRIM[0]);
+const lowJ = PRIM.filter(i => D.joins[i].pct < 0.5), CHANCE = lowJ.length ? lowJ.reduce((a, i) => Math.abs(D.joins[i].r - D.joins[i].cm) < Math.abs(D.joins[a].r - D.joins[a].cm) ? i : a, lowJ[0]) : -1;
+const A15 = D.summary.A_15mm, SUM = D.summary;
+const nPrimary = PRIM.length;
+const nClear = D.joins.filter(j => cls(j) === 0).length, nBelow = D.joins.filter(j => cls(j) === 2).length;
+const total = D.total, w59 = WM[WI[FIRST]];
+const CAPS = [
+  [0, 'The ' + D.W.length + ' published windings of ' + D.name + ', where the CT scan found them: about ' + Math.round(D.stats.dia) + ' mm across.'],
+  [CH[1], 'One winding, ' + wName(FIRST) + ', lifted off the roll and flattened: ' + Math.round(w59.width) + ' mm of sheet.'],
+  [CH[2], 'Each neighbour is set where its surface meets the last one. The ink plays no part in the placing.'],
+  [0.47, 'Laid end to end: ' + (total / 1000).toFixed(2) + ' m' + (GAP ? ', counting one untraced turn' : '') + '. Cut into ' + ROWS + ' rows to fit.'],
+  ...(TWINS.length ? [[0.555, (TWINS.length === 2 ? 'Two windings duplicate' : TWINS.length === 1 ? 'One winding duplicates a neighbour' : TWINS.length + ' windings duplicate') + (TWINS.length === 1 ? ' and is set aside.' : ' their neighbours and are set aside.')]] : []),
+  [CH[3], (D.ink_label || 'The ink prediction') + ', draped on the flattened surfaces. Nothing is interpreted.'],
+  [CH[4], 'Does the row pattern carry across the seams? Mean r ' + minus(A15.mean_r, 3) + ' over ' + A15.joins + ' joins; ' + minus(A15.control_mean, 3) + ' when one side is slid up or down.'],
+  [0.80, wName(D.joins[BEST].a) + ' | ' + wName(D.joins[BEST].b) + ': r ' + minus(D.joins[BEST].r) + ', the highest of the ' + A15.joins + '. Shown because it is the highest.'],
+  ...(CHANCE >= 0 ? [[0.875, wName(D.joins[CHANCE].a) + ' | ' + wName(D.joins[CHANCE].b) + ': no agreement, r ' + minus(D.joins[CHANCE].r) + '. ' + nBelow + ' of ' + A15.joins + ' joins fall below the middle of their control.']] : []),
+  [0.945, A15.verdict === 'rows continue' ? 'A modest and uneven match. It does not show that any single join is right, or which winding follows which.' : A15.verdict === 'weak' ? 'A weak match by the rule fixed in advance. No single join is shown to be right.' : 'By the rule fixed in advance: at chance. The row pattern does not carry across these seams.']
+];
+const HOLDS = [0, CH[1] - 0.001, CH[2] - 0.001, CH[3] - 0.001, CH[4] - 0.002, 0.795, 0.86, 0.93, 1];      // stills for reduced motion
+const S = { T: 0, insp: -1, userInk: null, labels: true, credits: 0 };
+function prog(g) { return [smooth(g / 0.62), smooth((g - 0.22) / 0.66), smooth((g - 0.80) / 0.20)]; }
+function windingProg(m, T) {
+  if (m.w.w === FIRST) return prog((T - CH[1]) / (CH[2] - CH[1]));
+  const span = CH[3] - CH[2], dur = 0.30 * span, n = order.length - 1;
+  const st = isTwin(m.w) ? CH[2] + span * (0.60 + 0.06 * (TWINS.indexOf(m.w.w) % 2)) : CH[2] + (m.rank - 1) / Math.max(n - 1, 1) * (span - dur) * 0.98;
+  return prog((T - st) / dur);
+}
+// camera: a list of framings, each a target, a box to fit (mm), and a direction
+const sheetC = [ROWLEN / 2, (ZHI + ZLO - (ROWS - 1) * PITCH) / 2, 0], sheetW = ROWLEN + 26, sheetH = (ROWS - 1) * PITCH + (ZHI - ZLO) + 34;
+const jp = i => { const j = D.joins[i], w = D.W[WI[j.a]]; return [j.x + w.shift[0], (w.top + w.bot) / 2 + w.shift[1], 0]; };
+const CAM = () => { const pj = S.insp >= 0 ? jp(S.insp) : null, b = jp(BEST), c = CHANCE >= 0 ? jp(CHANCE) : null, r0 = [ROLL.x, 0, ROLL.z];
+  return [
+    { t: 0, p: [ROLL.x, 6 * SC, ROLL.z], w: 64 * SC, h: 64 * SC, az: 0.50, el: 1.12 },
+    { t: 0.035, p: [ROLL.x, 6 * SC, ROLL.z], w: 64 * SC, h: 64 * SC, az: 0.42, el: 1.12 },
+    { t: CH[1] - 0.012, p: [ROLL.x, -5 * SC, ROLL.z], w: 66 * SC, h: 104 * SC, az: 0.16, el: 0.30 },
+    { t: CH[1] + 0.07, p: [10 * SC, -5 * SC, 20], w: 190 * SC, h: 108 * SC, az: 0.18, el: 0.20 },
+    { t: CH[2] - 0.02, p: [22 * SC, -5 * SC, 8], w: 200 * SC, h: 108 * SC, az: 0.10, el: 0.12 },
+    { t: CH[2] + 0.07, p: [150, -40, 0], w: 460, h: 190, az: 0.06, el: 0.08 },
+    { t: CH[2] + 0.17, p: sheetC, w: sheetW + 110, h: sheetH, az: 0.03, el: 0.03, ox: -48 },
+    { t: CH[3] - 0.02, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 },
+    { t: CH[3] + 0.03, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 },
+    { t: CH[3] + 0.085, p: [176, -36, 0], w: 300, h: 150, az: 0, el: 0 },
+    { t: CH[4] - 0.03, p: [300, -52, 0], w: 300, h: 150, az: 0, el: 0 },
+    { t: CH[4] + 0.02, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 },
+    { t: 0.79, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 },
+    { t: 0.815, p: b, w: 66, h: 72, az: 0, el: 0 }, { t: 0.865, p: b, w: 66, h: 72, az: 0, el: 0 },
+    { t: 0.89, p: c || sheetC, w: c ? 66 : sheetW, h: c ? 72 : sheetH, az: 0, el: 0 }, { t: 0.935, p: c || sheetC, w: c ? 66 : sheetW, h: c ? 72 : sheetH, az: 0, el: 0 },
+    { t: 0.965, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 }, { t: 1, p: sheetC, w: sheetW, h: sheetH, az: 0, el: 0 }
+  ].map(k => pj && k.t > 0.74 ? { t: k.t, p: pj, w: 66, h: 72, az: 0, el: 0 } : k); };
+function camAt(T) {
+  if (window.__lensCam) { const c = window.__lensCam(T); if (c) return c; }
+  const L = CAM(); let i = 0; while (i < L.length - 2 && T > L[i + 1].t) i++;
+  const a = L[i], b = L[i + 1], f = smooth((T - a.t) / Math.max(b.t - a.t, 1e-6)), ax = (a.p[0] + (a.ox || 0)), bxx = (b.p[0] + (b.ox || 0));
+  return { p: [lerp(ax, bxx, f), lerp(a.p[1], b.p[1], f), lerp(a.p[2], b.p[2], f)], w: Math.exp(lerp(Math.log(a.w), Math.log(b.w), f)), h: Math.exp(lerp(Math.log(a.h), Math.log(b.h), f)), az: lerp(a.az, b.az, f), el: lerp(a.el, b.el, f) };
+}
+window.__lensCam = T => { if (L.unseen && T < CH[1] - 0.02) return { p: [ROLL.x, 0, ROLL.z], w: 37 * SC, h: 37 * SC, az: 0.0, el: 1.5 };
+  if (L.curl && L.probe && stateOf(WM[L.probe.wi]) === 1) { const m = WM[L.probe.wi], o = posOf(m, L.probe.r * m.nc + L.probe.c, 1, [0, 0, 0]), s = Math.max(mmOf(L.m) * 9, 30); return { p: [o[0], o[1], 0], w: s * 1.2, h: s, az: 0, el: 0 }; }       // a place chosen on the flat sheet is shown close
+  if (L.curl && FILM && T < CH[1]) return { p: [ROLL.x, -2 * SC, ROLL.z], w: 46 * SC, h: 86 * SC, az: 0.16, el: 0.30 };
+  return null; };
+const elPanel = $('panel'), elDock = $('dock'), elHead = document.querySelector('header'), elCap = $('cap');
+const portrait = () => innerWidth <= 820 || innerWidth / innerHeight < 1;
+function insets() {                                 // the part of the window the picture may use
+  const W = canvas.clientWidth, H = canvas.clientHeight, k = panelK(), pr = elPanel.getBoundingClientRect(), tall = FILM === 'tall' || (!FILM && portrait());
+  const top = elHead.getBoundingClientRect().bottom + 8, capTop = elCap.getBoundingClientRect().top;
+  let bottom = H - capTop + 10, right = 0;
+  if (k > 0) { if (tall) bottom = lerp(bottom, H - pr.top + 34, k); else right = (W - pr.left + 12) * k; }
+  if (lensOn()) { const lr = elLens.getBoundingClientRect(); if (tall) bottom = H - lr.top + 14; else right = W - lr.left + 12; }
+  return { top, bottom, left: 0, right };
+}
+function pose(T) {
+  const c = camAt(T), W = canvas.clientWidth, H = canvas.clientHeight, I = insets(), uw = Math.max(W - I.left - I.right, 80), uh = Math.max(H - I.top - I.bottom, 80);
+  const tanV = Math.tan(camera.fov * Math.PI / 360), dist = Math.max(c.h / 2 / tanV * (H / uh), c.w / 2 / tanV / camera.aspect * (W / uw));
+  const dir = new THREE.Vector3(Math.sin(c.az) * Math.cos(c.el), Math.sin(c.el), Math.cos(c.az) * Math.cos(c.el));
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize(), up = new THREE.Vector3().crossVectors(dir, right), mmpp = 2 * dist * tanV / H;
+  const target = new THREE.Vector3(...c.p).addScaledVector(right, -(I.left - I.right) / 2 * mmpp).addScaledVector(up, -(I.bottom - I.top) / 2 * mmpp);
+  return { target, position: target.clone().addScaledVector(dir, dist), mmpp };
+}
+let follow = true;
+function applyPose(hard) { const P = pose(S.T); if (hard || REDUCED || FILM) { controls.target.copy(P.target); camera.position.copy(P.position); } else { controls.target.lerp(P.target, 0.2); camera.position.lerp(P.position, 0.2); } camera.lookAt(controls.target); }
+const panelK = () => S.insp >= 0 ? 1 : smooth((S.T - (CH[4] - 0.012)) / 0.03);
+const inkK = () => S.userInk !== null ? (S.userInk ? 1 : 0) : smooth((S.T - CH[3]) / 0.035);
+
+function setT(T) {
+  S.T = clamp01(T);
+  for (const m of WM) { const [u, v, s] = windingProg(m, S.T); m.uniforms.uU.value = u; m.uniforms.uV.value = v; m.uniforms.uS.value = s; m.s = s; m.v = v; }
+  G.uInk.value = inkK();
+  G.uSel.value = S.T > CH[1] - 0.03 && S.T < CH[2] - 0.01 ? WI[FIRST] : -1;
+  const sk = smooth((S.T - CH[4]) / 0.03); seamMesh.material.opacity = sk; lineMesh.material.opacity = 0.75 * sk;
+  gapMesh.material.opacity = smooth((S.T - 0.52) / 0.04);
+  const auto = S.T >= 0.80 && S.T < 0.872 ? BEST : S.T >= 0.875 && S.T < 0.942 ? CHANCE : -1;
+  if (S.autoInsp !== auto) { S.autoInsp = auto; if (S.insp < 0 || S.inspAuto) { selJoin(auto, true); } }
+  let cap = CAPS[0][1]; for (const c of CAPS) if (S.T >= c[0]) cap = c[1];
+  if (S.insp >= 0 && !S.inspAuto) { const j = D.joins[S.insp]; cap = wName(j.a) + ' | ' + wName(j.b) + ': r ' + minus(j.r) + ', higher than ' + Math.round(j.pct * 100) + ' % of its shifted control.' + (j.primary ? '' : ' A turn is untraced here, so this is not a join.'); }
+  if (elCap.textContent !== cap) elCap.textContent = cap;
+  { const k = lensOn() ? 0 : panelK(); elPanel.classList.toggle('on', k > 0.02); elPanel.style.opacity = k.toFixed(3); }
+  G.uCurl.value = L.curl ? 1 : 0; if (lensOn()) G.uInk.value = L.curl ? 0 : G.uInk.value;
+  { const gk = ghostK(); ghost.visible = gk > 0.01; for (const [m, o] of ghostMats) m.opacity = o * gk; }
+  if (L.curl) { const p = L.probe; cap = p && p.H === p.H ? 'Carried round a ' + mmOf(L.m).toFixed(1) + ' mm loop here, an arrow comes back turned by ' + deg(p.H * 180 / Math.PI) + '. On a sheet that was only bent it would not turn.'
+      : 'Curl lens, exploratory. Blue and orange mark where the traced sheet is no longer a bent flat sheet.' + (FILM ? '' : ' Select a place to test it.'); elCap.textContent = cap; }
+  if (L.unseen) elCap.textContent = cap = S.T < CH[1] ? 'Unseen lens. Gold rings are a model of turns not in the published set' + (FILM && UN ? ': about ' + (UN.inside_mm / 1000).toFixed(2) + ' m more inside, if packed like the traced part' : '') + '. They are not data.' : 'Unseen lens. The ghost turns belong to the roll: go back to stage 1 to see them.';
+  let ch = 0; for (let i = 0; i < 5; i++) if (S.T >= CH[i] - 1e-6) ch = i; chBtn.forEach((b, i) => b.setAttribute('aria-current', String(i === ch)));
+}
+
+// ---------- overlay: labels and scale bars ----------
+const ov = $('ov'), labs = [];
+function addLab(text, cls, pos, on) { const el = document.createElement('div'); el.className = 'lab ' + (cls || ''); el.textContent = text; ov.appendChild(el); const L = { el, pos, on, w: 0, h: 0, shown: false, cls }; labs.push(L); return L; }
+WM.forEach(m => { const w = m.w, mid = (w.l + w.r) / 2 + w.shift[0];
+  m.lab = addLab(wName(w.w), isTwin(w) ? 'dup' : '', () => new THREE.Vector3(mid, m.top + 2.2, 0), () => m.s > 0.97 && S.labels && S.T < 0.79); });
+if (TWINS.length) { const T = TWINS.map(c => WM[WI[c]]); addLab(TWINS.length > 1 ? 'duplicates, set aside' : 'duplicate, set aside', 'dup', () => new THREE.Vector3((Math.min(...T.map(t => t.xl)) + Math.max(...T.map(t => t.xr))) / 2, Math.min(...T.map(t => t.bot)) - 2, 0), () => T.every(t => t.s > 0.97) && S.labels).below2 = true; }
+if (GAP) addLab('untraced turn', 'gap', () => new THREE.Vector3(GAP.x[0] + GAP.shift[0], D.W[WI[GAP.w]].top + GAP.shift[1] + 2.2, 0), () => S.T > 0.55 && S.labels).left = true;
+addLab('outer end', '', () => new THREE.Vector3(0, WM[WI[FIRST]].bot - 4, 0), () => S.T > CH[3] - 0.03 && S.labels && S.T < 0.79).below = true;
+addLab('inner end', '', () => new THREE.Vector3(WM[WI[LAST]].xr, WM[WI[LAST]].bot - 4, 0), () => S.T > CH[3] - 0.03 && S.labels && S.T < 0.79).below = true;
+const mkBar = () => { const el = document.createElement('div'); el.className = 'bar'; ov.appendChild(el); const lab = document.createElement('div'); lab.className = 'lab k'; ov.appendChild(lab); return { el, lab }; };
+const barA = mkBar(), barB = mkBar();
+function drawBar(B, a, b, text, show) {
+  const W = canvas.clientWidth, H = canvas.clientHeight, I = insets();
+  const pa = a.clone().project(camera), pb = b.clone().project(camera), x0 = (pa.x * 0.5 + 0.5) * W, y0 = (-pa.y * 0.5 + 0.5) * H, x1 = (pb.x * 0.5 + 0.5) * W, y1 = (-pb.y * 0.5 + 0.5) * H;
+  const ok = show && pa.z < 1 && pb.z < 1 && Math.min(x0, x1) > 6 && Math.max(x0, x1) < W - I.right - 4 && Math.max(y0, y1) < H - I.bottom + 6 && Math.min(y0, y1) > I.top;
+  B.el.style.visibility = B.lab.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return;
+  const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0);
+  B.el.style.width = len + 'px'; B.el.style.transform = 'translate(' + x0 + 'px,' + (y0 - 1) + 'px) rotate(' + ang + 'rad)';
+  if (B.lab.textContent !== text) B.lab.textContent = text; B.lab.style.transform = 'translate(' + (Math.max(x0, x1) + 9) + 'px,' + ((y0 + y1) / 2 - B.lab.offsetHeight / 2) + 'px)';
+}
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, I = insets(), placed = [];
+  for (const L of labs) { let show = L.on(), x = 0, y = 0;
+    if (show) { const v = L.pos().project(camera); if (v.z > 1 || v.z < -1) show = false; x = (v.x * 0.5 + 0.5) * W; y = (-v.y * 0.5 + 0.5) * H; }
+    if (show) { if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+      const r = L.left ? [x, y - L.h] : L.below2 ? [x - L.w / 2, y] : L.below ? [x - (x > W / 2 ? L.w : 0), y] : [x - L.w / 2, y - L.h];
+      r.push(r[0] + L.w, r[1] + L.h);
+      if (r[0] < 2 || r[2] > W - I.right - 2 || r[1] < I.top - 4 || r[3] > H - I.bottom + 4 || placed.some(o => r[0] < o[2] + 3 && r[2] > o[0] - 3 && r[1] < o[3] && r[3] > o[1])) show = false;
+      else { placed.push(r); L.el.style.transform = 'translate(' + Math.round(r[0]) + 'px,' + Math.round(r[1]) + 'px)'; } }
+    if (show !== L.shown) { L.el.style.visibility = show ? 'visible' : 'hidden'; L.shown = show; } }
+  // scale bars: 10 mm beside the roll while it stands; then 100 mm under the sheet, or 10 mm under a join seen close
+  const mmpp = pose(S.T).mmpp, close = mmpp < 0.16;
+  drawBar(barA, new THREE.Vector3(ROLL.x - 5, ZLO - 5, ROLL.z), new THREE.Vector3(ROLL.x + 5, ZLO - 5, ROLL.z), '10 mm, at the roll\u2019s axis', S.T < CH[2] + 0.02 && follow && camAt(S.T).el < 0.5);
+  if (S.T >= CH[2] + 0.02 && follow) {
+    if (close && S.insp >= 0) { const p = jp(S.insp), w = D.W[WI[D.joins[S.insp].a]], y = w.bot + w.shift[1] - 3.2; drawBar(barB, new THREE.Vector3(p[0] - 26, y, 0), new THREE.Vector3(p[0] - 16, y, 0), '10 mm', true); }
+    else if (mmpp < 0.32) { const c = camAt(S.T); drawBar(barB, new THREE.Vector3(c.p[0] - c.w / 2 + 8, c.p[1] - c.h / 2 + 12, 0), new THREE.Vector3(c.p[0] - c.w / 2 + 58, c.p[1] - c.h / 2 + 12, 0), '50 mm', true); }
+    else { const y = ZLO - (ROWS - 1) * PITCH - 9; drawBar(barB, new THREE.Vector3(0, y, 0), new THREE.Vector3(100, y, 0), '100 mm', true); }
+  } else drawBar(barB, new THREE.Vector3(), new THREE.Vector3(), '', false);
+}
+
+// ---------- the panel ----------
+const NS = 'http://www.w3.org/2000/svg', svg = $('chart'), sel = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+const barRows = [['Across a true join', A15.mean_r, 1], ['Same join, one side slid up or down', A15.control_mean], ['All wrong neighbours, averaged', SUM.A_15mm_wrong_neighbour.mean_r], ['Inside one winding: the ceiling', SUM.A_15mm_ceiling.mean_r]];
+barRows.forEach(([a, v, m]) => { const tr = document.createElement('tr'); if (m) tr.className = 'm'; const t1 = document.createElement('td'), t2 = document.createElement('td'), t3 = document.createElement('td'); t1.textContent = a; t2.className = 'g'; t3.className = 'n'; t3.textContent = minus(v, 3);
+  const tr2 = document.createElement('div'); tr2.className = 'tr'; const b = document.createElement('b'); b.style.width = Math.max(v, 0) / 0.5 * 100 + '%'; tr2.appendChild(b); t2.appendChild(tr2); tr.append(t1, t2, t3); $('bars').appendChild(tr); });
+svg.setAttribute('viewBox', '0 0 340 150'); const CSTEP = Math.min(8.9, 304 / Math.max(D.joins.length, 1)), CX = i => 34 + i * CSTEP, CY = r => 84 - r * 72, dots = [];
+for (const g of [-0.5, 0, 0.5, 1]) { sel('line', { x1: 28, x2: 338, y1: CY(g), y2: CY(g), stroke: g ? '#c3cbc8' : '#566067', 'stroke-width': g ? 1 : 1 }); sel('text', { x: 25, y: CY(g) + 3, 'text-anchor': 'end' }).textContent = g === 1 ? '1' : g ? minus(g, 1) : '0'; }
+sel('text', { x: 4, y: 12 }).textContent = 'r'; sel('text', { x: 29, y: 146 }).textContent = 'outer end, ' + wName(D.joins[0].a) + ' | ' + wName(D.joins[0].b); sel('text', { x: 338, y: 146, 'text-anchor': 'end' }).textContent = wName(D.joins[D.joins.length - 1].a) + ' | ' + wName(D.joins[D.joins.length - 1].b) + ', inner end';
+const chartJ = D.joins.map((j, i) => i);
+chartJ.forEach((ji, i) => { const j = D.joins[ji], k = cls(j), g = sel('g', { tabindex: 0, role: 'button', 'aria-label': wName(j.a) + ' to ' + wName(j.b) + ', r ' + minus(j.r) + (j.primary ? '' : ', across an untraced turn, not counted') });
+  sel('rect', { x: CX(i) - 2.4, y: CY(j.c95), width: 4.8, height: CY(j.c05) - CY(j.c95), fill: '#c3cbc8' }, g);
+  dots[ji] = k === 3 ? sel('circle', { cx: CX(i), cy: CY(j.r), r: 3, fill: 'none', stroke: CLSHEX[3], 'stroke-width': 1.7 }, g) : sel('circle', { cx: CX(i), cy: CY(j.r), r: 3.3, fill: CLSHEX[k], stroke: '#eef1ee', 'stroke-width': 0.8 }, g);
+  sel('rect', { class: 'hit', x: CX(i) - CSTEP / 2, y: 2, width: CSTEP, height: 132 }, g); sel('title', {}, g).textContent = wName(j.a) + ' | ' + wName(j.b) + ': r ' + minus(j.r) + ', higher than ' + Math.round(j.pct * 100) + ' % of its control';
+  g.addEventListener('click', () => pickJoin(ji)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pickJoin(ji); } }); });
+$('key').innerHTML = '<span><i style="background:' + CLSHEX[0] + '"></i>' + nClear + ' clear their own control (p < 0.05)</span><span><i style="background:' + CLSHEX[1] + '"></i>' + (A15.joins - nClear - nBelow) + ' above its middle only</span><span><i style="background:' + CLSHEX[2] + '"></i>' + nBelow + ' below its middle</span><span><i style="border:2px solid ' + CLSHEX[3] + ';width:6px;height:6px"></i>untraced turn, not counted</span>';
+$('pnote').textContent = 'r is the correlation of the row profiles on the two sides of a seam, 15 mm each, at the height the surfaces give. Grey bar: where 5 to 95 % of the shifted values fall. Measure and control were fixed before any ink value was read. Not shown by this: that any single join is right, or which winding follows which. A wrong neighbour one winding away can also score well above zero.' + (FILM ? '' : ' Select a seam to see it.');
+function drawJoin(i) {
+  const j = D.joins[i], c = $('ic'), g = c.getContext('2d'), A = D.W[WI[j.a]], B = D.W[WI[j.b]], mm = 15, sw = 205, z1 = Math.max(A.top, B.top), z0 = Math.min(A.bot, B.bot), hh = c.height, ky = hh / (z1 - z0 + 4), top = z1 + 2;
+  g.fillStyle = '#2b2e33'; g.fillRect(0, 0, c.width, hh);
+  [[A, WM[WI[j.a]].img, A.r - 1 - mm, 0], [B, WM[WI[j.b]].img, B.l + 1, sw + 6]].forEach(([w, im, x, ox]) => { const pw = im.width / (w.wd * CELL); g.drawImage(im, (x - w.x) * pw, 0, mm * pw, im.height, ox, (top - w.z) * ky, sw, w.h * CELL * ky); });
+  g.fillStyle = SIDEHEX[0]; g.fillRect(0, 0, sw, 6); g.fillStyle = SIDEHEX[1]; g.fillRect(sw + 6, 0, sw, 6);
+  const ox = 2 * sw + 14, pw = c.width - ox; g.fillStyle = '#eef1ee'; g.fillRect(ox - 4, 0, pw + 4, hh);
+  const mid = ox + pw / 2, amp = Math.max(...j.pa.concat(j.pb).filter(v => v !== null).map(Math.abs)); g.lineWidth = 2.2;
+  [[j.pa, j.oa, SIDEHEX[0]], [j.pb, j.ob, '#a87a08']].forEach(([p, o, col]) => { g.strokeStyle = col; g.beginPath(); let up = 1; p.forEach((v, n) => { if (v === null) { up = 1; return; } const x = mid + v / amp * pw * 0.46, y = (top - (A.z - (o + n + 0.5) * 0.2)) * ky; up ? g.moveTo(x, y) : g.lineTo(x, y); up = 0; }); g.stroke(); });
+}
+function selJoin(i, auto) {
+  S.insp = i; S.inspAuto = !!auto && i >= 0; dots.forEach((d, k) => { if (d) d.setAttribute('r', k === i ? 5.4 : D.joins[k].primary ? 3.3 : 3); });
+  $('insp').style.display = i < 0 ? 'none' : 'block'; elPanel.classList.toggle('insp', i >= 0); showStrips(i); if (i < 0) return;
+  const j = D.joins[i]; $('i0').textContent = wName(j.a) + ' | ' + wName(j.b) + ': r ' + minus(j.r); $('ia').textContent = wName(j.a) + ', 15 mm'; $('ia').style.color = SIDEHEX[0]; $('ib').textContent = wName(j.b) + ', 15 mm'; $('ib').style.color = '#8a6400'; drawJoin(i); if (!FILM) $('insp').scrollIntoView({ block: 'nearest' });
+}
+function pickJoin(i) { stop(); if (S.insp === i && !S.inspAuto) { selJoin(-1); } else { if (S.T < CH[4] + 0.03) { S.T = CH[4] + 0.04; sl.value = Math.round(S.T * 1000); } S.userInk = null; selJoin(i, false); } follow = true; setT(S.T); }
+$('ix').addEventListener('click', () => { selJoin(-1); follow = true; setT(S.T); });
+
+// ---------- controls ----------
+const sl = $('sl'), playBtn = $('play'), track = $('track'), chBtn = [];
+CHN.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ch'; b.innerHTML = '<span class="full">' + n + '</span><span class="num">' + (i + 1) + '</span>'; b.style.left = CH[i] * 100 + '%'; b.setAttribute('aria-label', 'Go to stage ' + (i + 1) + ', ' + n);
+  b.addEventListener('click', () => { stop(); go(i === 0 ? 0 : CH[i] + (i === 4 ? 0.045 : i === 3 ? 0.04 : 0)); }); track.appendChild(b); chBtn.push(b); });
+const DUR = 52000; let playing = false, t0 = 0, T0 = 0;
+function go(T) { if (S.insp >= 0 && !S.inspAuto) selJoin(-1); S.userInk = null; $('tgI').checked = inkAuto(T); follow = true; setT(T); sl.value = Math.round(S.T * 1000); if (REDUCED) applyPose(true); }
+const inkAuto = T => T >= CH[3];
+function stop() { playing = false; playBtn.textContent = REDUCED ? 'Next' : 'Play'; }
+function play() {
+  if (REDUCED) { let n = HOLDS.find(h => h > S.T + 0.002); if (n === undefined) n = 0; go(n); return; }
+  if (playing) return stop();
+  if (S.T >= 0.999) go(0); if (S.insp >= 0 && !S.inspAuto) selJoin(-1); S.userInk = null; follow = true; playing = true; playBtn.textContent = 'Pause'; t0 = performance.now(); T0 = S.T;
+}
+playBtn.addEventListener('click', play); if (REDUCED) playBtn.textContent = 'Next';
+sl.addEventListener('input', () => { stop(); go(sl.value / 1000); });
+$('tgI').addEventListener('change', e => { S.userInk = e.target.checked; setT(S.T); });
+$('tgL').addEventListener('change', e => { S.labels = e.target.checked; });
+controls.addEventListener('start', () => { follow = false; stop(); });
+addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' && e.target.type === 'checkbox')) return;
+  const k = e.key;
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && lensKey(e)) { e.preventDefault(); return; }
+  if (k === 'Escape' && lensOn()) { if (L.probe) { L.probe = null; curlText(); follow = true; setT(S.T); } else setLens(L.curl ? 'curl' : 'unseen', false); return; }
+  if (k === ' ' || k === 'k') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); play(); }
+  else if (k === 'ArrowRight' || k === 'ArrowLeft') { if (e.target === sl) return; e.preventDefault(); stop(); go(S.T + (k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.05 : 0.01)); }
+  else if (k >= '1' && k <= '5') { stop(); chBtn[+k - 1].click(); }
+  else if (k === 'Home') { stop(); go(0); } else if (k === 'End') { stop(); go(1); }
+  else if (k === 'i' || k === 'I') { $('tgI').checked = !$('tgI').checked; S.userInk = $('tgI').checked; setT(S.T); }
+  else if (k === 'Escape') { if (S.insp >= 0) { selJoin(-1); follow = true; setT(S.T); } else stop(); }
+});
+
+
+// ---------- lenses: curl (holonomy of small loops) and the unseen turns ----------
+const L = { curl: false, unseen: false, m: 4, probe: null, lap: 1, lapT0: 0, stats: null };
+const CU = D.curl && D.W[0].hol ? D.curl : null, UN = D.unseen && D.unseen.ok ? D.unseen : null, RP = D.rows_period && D.rows_period.ok ? D.rows_period : null;
+const HMAX = { 2: 12, 4: 20, 8: 30 }, lensOn = () => L.curl || L.unseen, elLens = $('lens');
+const mmOf = m => m * (CU ? CU.cell_mm : 0), deg = (x, d) => (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x).toFixed(d === undefined ? 1 : d) + '\u00b0';
+if (!CU) $('bCurl').style.display = 'none'; if (!UN) $('bUn').style.display = 'none';
+if (CU) WM.forEach(m => {                                 // pooled angle defects of the full mesh, as a summed-area table: any loop on the page's grid in four look-ups
+  const q = new Float32Array(bytes(m.w.hol)), R = m.w.hol_n[0], C = m.w.hol_n[1], sat = new Float64Array((R + 1) * (C + 1)), bad = new Int32Array((R + 1) * (C + 1));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const v = q[r * C + c], i = (r + 1) * (C + 1) + c + 1;
+    sat[i] = (v === v ? v : 0) + sat[i - 1] + sat[i - C - 1] - sat[i - C - 2]; bad[i] = (v === v ? 0 : 1) + bad[i - 1] + bad[i - C - 1] - bad[i - C - 2]; }
+  m.sat = sat; m.bad = bad; m.R = R; m.C = C; });
+function loopSum(m, r0, c0, r1, c1) {                     // holonomy (radians) of the loop round cells r0..r1-1, c0..c1-1; NaN if any of it is untraced
+  if (r0 < 0 || c0 < 0 || r1 > m.R || c1 > m.C) return NaN; const C1 = m.C + 1, f = (a, r, c) => a[r * C1 + c];
+  if (f(m.bad, r1, c1) - f(m.bad, r0, c1) - f(m.bad, r1, c0) + f(m.bad, r0, c0) > 0) return NaN;
+  return f(m.sat, r1, c1) - f(m.sat, r0, c1) - f(m.sat, r1, c0) + f(m.sat, r0, c0);
+}
+function fillCurl() {
+  const h = L.m / 2, all = [];
+  for (const m of WM) { for (let r = 0, k = 0; r < m.nr; r++) for (let c = 0; c < m.nc; c++, k++) { const v = loopSum(m, r - h, c - h, r + h, c + h); m.aH[k] = v === v ? v * 180 / Math.PI : 0; m.aHok[k] = v === v ? 1 : 0; if (v === v && m.rank >= 0 && ((r + c) & 1) === 0) all.push(Math.abs(m.aH[k])); }
+    m.geo.getAttribute('aH').needsUpdate = true; m.geo.getAttribute('aHok').needsUpdate = true; }
+  all.sort((a, b) => a - b); L.stats = { n: all.length, p50: all[Math.floor(all.length * 0.5)] || 0, p95: all[Math.floor(all.length * 0.95)] || 0 }; G.uHmax.value = HMAX[L.m];
+}
+const stateOf = m => m.s > 0.97 ? 1 : (m.s < 0.02 && m.v < 0.02 && m.uniforms.uU.value < 0.02) ? 0 : -1;       // 1 flat, 0 rolled, -1 in between
+function posOf(m, k, st, o) { if (st === 1) { o[0] = m.xf[4 * k + 2] + m.w.shift[0]; o[1] = m.aF[2 * k + 1]; o[2] = 0.02; } else { o[0] = m.pos[3 * k]; o[1] = m.pos[3 * k + 1]; o[2] = m.pos[3 * k + 2]; } return o; }
+function pick(px, py) {                                    // nearest traced node under the pointer, front surface first
+  const W = canvas.clientWidth, H = canvas.clientHeight, M = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, o = [0, 0, 0]; let best = null;
+  WM.forEach((m, wi) => { const st = stateOf(m); if (st < 0 || m.rank < 0) return;
+    for (let k = 0, n = m.nr * m.nc; k < n; k++) { if (!m.ok[k]) continue; posOf(m, k, st, o); if (st === 1 && (m.xf[4 * k + 2] < m.w.l || m.xf[4 * k + 2] > m.w.r)) continue;
+      const w = M[3] * o[0] + M[7] * o[1] + M[11] * o[2] + M[15]; if (w <= 0) continue;
+      const x = ((M[0] * o[0] + M[4] * o[1] + M[8] * o[2] + M[12]) / w * 0.5 + 0.5) * W, y = (-(M[1] * o[0] + M[5] * o[1] + M[9] * o[2] + M[13]) / w * 0.5 + 0.5) * H, d2 = (x - px) * (x - px) + (y - py) * (y - py);
+      if (d2 > 144) continue; const z = (M[2] * o[0] + M[6] * o[1] + M[10] * o[2] + M[14]) / w;
+      if (!best || z < best.z - 0.0004 || (Math.abs(z - best.z) <= 0.0004 && d2 < best.d2)) best = { wi, k, z, d2 }; } });
+  return best ? { wi: best.wi, r: Math.floor(best.k / WM[best.wi].nc), c: best.k % WM[best.wi].nc } : null;
+}
+function setProbe(p, quiet) {
+  if (p) { const m = WM[p.wi], h = L.m / 2; p.r = Math.min(Math.max(p.r, h), m.R - h); p.c = Math.min(Math.max(p.c, h), m.C - h); p.H = loopSum(m, p.r - h, p.c - h, p.r + h, p.c + h); }
+  L.probe = p; L.lap = REDUCED || FILM || quiet ? 1 : 0; L.lapT0 = performance.now(); curlText(); follow = true; setT(S.T);
+}
+function probeInfo() {
+  const p = L.probe, m = WM[p.wi], k = p.r * m.nc + p.c, o = posOf(m, k, 0, [0, 0, 0]);
+  const gapsBefore = GAP && m.rank >= order.indexOf(GAP.w) ? 1 : 0, cx = UN ? UN.centre[0] + ROLL.x : ROLL.x, cz = UN ? -UN.centre[1] + ROLL.z : ROLL.z;
+  return { name: m.w.name, mm: m.xf[4 * k + 2], turn: m.rank + 1 + gapsBefore, rad: Math.hypot(o[0] - cx, o[2] - cz) };
+}
+function curlText() {
+  if (!CU) return; const size = mmOf(L.m).toFixed(1), p = L.probe; let s;
+  if (!p) s = (FILM ? 'Carry an arrow round a ' + size + ' mm loop on the sheet without twisting it.' : 'Select any place on the sheet. An arrow is carried round a ' + size + ' mm loop there without twisting.') + ' On a sheet that was only bent, never stretched, it comes back unchanged.' + (FILM ? ' The colour shows by how much it does not.' : '');
+  else if (!(p.H === p.H)) s = 'No loop here: part of this ' + size + ' mm square was not traced.';
+  else { const d = p.H * 180 / Math.PI, i = probeInfo(), kind = Math.abs(d) < 1 ? 'hardly at all: here the sheet is only bent' : d > 0 ? 'the way a dome would turn it' : 'the way a saddle would turn it';
+    s = 'Carried once round this ' + size + ' mm loop on ' + i.name + ', the arrow comes back turned by ' + deg(d) + ', ' + kind + '. ' + Math.round(i.mm) + ' mm from the outer end, turn ' + i.turn + ' from the outside, ' + i.rad.toFixed(1) + ' mm from the axis.'; }
+  $('curlSay').textContent = s; const st = L.stats || { p50: 0, p95: 0 };
+  $('rk0').textContent = '\u2212' + HMAX[L.m] + '\u00b0 saddle-like'; $('rk1').textContent = 'dome-like +' + HMAX[L.m] + '\u00b0';
+  $('curlNote').textContent = 'Colour: the turn for a ' + size + ' mm loop about each place, summed from the full published mesh (' + D.stats.nodes.toLocaleString('en-GB') + ' nodes). Half of the loops turn the arrow by less than ' + st.p50.toFixed(1) + '\u00b0, one in twenty by more than ' + st.p95.toFixed(1) + '\u00b0. Grey: not traced.';
+  const nb = CU.neighbour, rt = Object.values(CU.retrace || {}).map(x => x.r).filter(x => x === x), ru = CU.ruler10;
+  $('curlNote2').textContent = 'Exploratory. The map repeats on the neighbouring sheet (r ' + minus(nb.mean_r, 2) + ' over ' + nb.pairs + ' pairs of ' + CU.loop_mm.toFixed(1) + ' mm loops; ' + minus(nb.control_mean, 2) + ' with one map shifted). How these windings were made is not documented, so that may be expected by construction. It cannot tell a crushed sheet from a wandering trace. A 10 mm ruler on the flat grid is within 0.25 mm of its length on the surface in ' + Math.round((1 - ru.share_over_quarter_mm) * 100) + ' % of places'
+    + (RP ? '; for scale, the ink signal repeats every ' + RP.median_mm.toFixed(1) + ' mm down the sheet.' : '.');
+  document.querySelectorAll('#lens .seg button').forEach(b => { b.textContent = mmOf(+b.dataset.m).toFixed(1) + ' mm'; b.setAttribute('aria-pressed', String(+b.dataset.m === L.m)); });
+}
+// the probe is drawn in the overlay, from projected points of the surface
+const pSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); pSvg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'); ov.appendChild(pSvg);
+const pEl = (n, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); pSvg.appendChild(e); return e; };
+const pHalo = pEl('polygon', { fill: 'none', stroke: '#0c0e10', 'stroke-width': 5, 'stroke-linejoin': 'round', opacity: 0.55 }), pLoop = pEl('polygon', { fill: 'rgba(255,255,255,0.06)', stroke: '#ffffff', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+const pArc = pEl('path', { fill: 'rgba(255,210,87,0.30)', stroke: 'none' }), pA0 = pEl('path', { fill: 'none', stroke: '#ffffff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.75 }), pA1 = pEl('path', { fill: 'none', stroke: '#ffd257', 'stroke-width': 3.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+if (FILM) { pLoop.setAttribute('stroke-width', 3.5); pHalo.setAttribute('stroke-width', 8); pA0.setAttribute('stroke-width', 4); pA1.setAttribute('stroke-width', 6); }
+const pTxt = pEl('text', { fill: '#ffffff', 'font-size': FILM ? 30 : 15, 'font-weight': 600, 'font-family': 'Literata, Georgia, serif', 'paint-order': 'stroke', stroke: '#0c0e10', 'stroke-width': 4 });
+function frameAt(m, r, c, st) {                             // position and a tangent frame of the surface at node (r, c)
+  const nc = m.nc, k = r * nc + c, p = posOf(m, k, st, [0, 0, 0]), g = (rr, cc) => { rr = Math.min(Math.max(rr, 0), m.nr - 1); cc = Math.min(Math.max(cc, 0), nc - 1); const kk = rr * nc + cc; return m.ok[kk] ? posOf(m, kk, st, [0, 0, 0]) : p; };
+  const a = g(r, c + 1), b = g(r, c - 1), e = g(r + 1, c), f = g(r - 1, c), U = new THREE.Vector3(a[0] - b[0], a[1] - b[1], a[2] - b[2]).normalize(), V0 = new THREE.Vector3(e[0] - f[0], e[1] - f[1], e[2] - f[2]);
+  const N = new THREE.Vector3().crossVectors(U, V0).normalize(), V = new THREE.Vector3().crossVectors(N, U).normalize(); return { p: new THREE.Vector3(p[0], p[1], p[2]), U, V };
+}
+function drawProbe() {
+  const p = L.probe, m = p && WM[p.wi], st = m ? stateOf(m) : -1;
+  if (!L.curl || !p || st < 0 || !(p.H === p.H)) { pSvg.style.display = 'none'; return; }
+  const W = canvas.clientWidth, H = canvas.clientHeight, h = L.m / 2, path = [], sc = v => { const q = v.clone().project(camera); return [(q.x * 0.5 + 0.5) * W, (-q.y * 0.5 + 0.5) * H, q.z]; };
+  for (let c = p.c - h; c < p.c + h; c++) path.push([p.r - h, c]); for (let r = p.r - h; r < p.r + h; r++) path.push([r, p.c + h]); for (let c = p.c + h; c > p.c - h; c--) path.push([p.r + h, c]); for (let r = p.r + h; r > p.r - h; r--) path.push([r, p.c - h]);
+  const F = path.map(q => frameAt(m, q[0], q[1], st)), S2 = F.map(f => sc(f.p)); if (S2.some(s => s[2] > 1 || s[2] < -1)) { pSvg.style.display = 'none'; return; }
+  pSvg.style.display = ''; const pts = S2.map(s => s[0].toFixed(1) + ',' + s[1].toFixed(1)).join(' '); pHalo.setAttribute('points', pts); pLoop.setAttribute('points', pts);
+  const len = mmOf(L.m) * 0.62, arrow = (f, ang) => { const d = f.U.clone().multiplyScalar(Math.cos(ang)).addScaledVector(f.V, Math.sin(ang)), a = sc(f.p), b = sc(f.p.clone().addScaledVector(d, len)), dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, hd = Math.min(FILM ? 18 : 10, n * 0.4);
+    return { a, b, d: 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + 'M' + (b[0] - hd * (ux + 0.5 * uy)).toFixed(1) + ' ' + (b[1] - hd * (uy - 0.5 * ux)).toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + 'L' + (b[0] - hd * (ux - 0.5 * uy)).toFixed(1) + ' ' + (b[1] - hd * (uy + 0.5 * ux)).toFixed(1) }; };
+  const lap = L.lap, i = Math.min(Math.floor(lap * F.length), F.length - 1), fr = lap >= 1 ? F[0] : F[i], A0 = arrow(F[0], 0), A1 = arrow(fr, p.H * lap);       // the turn is spread evenly round the loop in the drawing; only the total is measured
+  pA0.setAttribute('d', A0.d); pA1.setAttribute('d', A1.d);
+  if (lap >= 1) { const a = A0.a, n = 14, seg = []; for (let j = 0; j <= n; j++) { const q = arrow(F[0], p.H * j / n); seg.push(q.b[0].toFixed(1) + ' ' + q.b[1].toFixed(1)); } pArc.setAttribute('d', 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + seg.join('L') + 'Z');
+    pTxt.textContent = deg(p.H * 180 / Math.PI); const mx = Math.max(...S2.map(s => s[0])), my = Math.min(...S2.map(s => s[1])); pTxt.setAttribute('x', mx + 10); pTxt.setAttribute('y', my + 4); pTxt.style.visibility = pArc.style.visibility = 'visible'; }
+  else pTxt.style.visibility = pArc.style.visibility = 'hidden';
+}
+// ghosts: the model's turns inside the innermost traced winding, and the one untraced turn between traced ones
+const ghost = new THREE.Group(); scene.add(ghost); ghost.visible = false; const ghostMats = [];
+if (UN) { const P = (UN.pitch_mean || 1), ring = (flat, col, op, z0, z1) => { const n = flat.length / 2, top = [], wall = [], idx = [];
+    const lean = UN.lean || [0, 0], zm = UN.zm || 0, bot = [];      // the rings follow the lean of the roll's axis
+    for (let i = 0; i <= n; i++) { const fx = flat[2 * (i % n)], fy = flat[2 * (i % n) + 1], x1 = fx + lean[0] * (z1 - zm) + ROLL.x, w1 = -(fy + lean[1] * (z1 - zm)) + ROLL.z, x0 = fx + lean[0] * (z0 - zm) + ROLL.x, w0 = -(fy + lean[1] * (z0 - zm)) + ROLL.z; top.push(new THREE.Vector3(x1, z1, w1)); bot.push(new THREE.Vector3(x0, z0, w0)); wall.push(x1, z1, w1, x0, z0, w0); if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
+    const ml = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }), l1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(top), ml), l0 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(bot), ml);
+    const gw = new THREE.BufferGeometry(); gw.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wall), 3)); gw.setIndex(idx);
+    const mw = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op * 0.16, depthWrite: false, side: THREE.DoubleSide }), wl = new THREE.Mesh(gw, mw); ghost.add(l1, l0, wl); ghostMats.push([ml, op], [mw, op * 0.16]); };
+  const wl = D.W[WI[LAST]]; UN.ghosts.forEach((g, j) => { const e = UN.err_mm[Math.min(j, UN.err_mm.length - 1)] || 0; ring(g, 0xffd257, 0.95 / (1 + e / P), wl.bot, wl.top); });        // fainter as the tested error grows, in units of one sheet spacing
+  (UN.gaps || []).forEach(g => { const wg = GAP ? D.W[WI[GAP.w]] : wl; ring(g.ring, 0xff7a3d, 0.9, wg.bot, wg.top); }); }
+const ghostK = () => L.unseen ? 1 - smooth((S.T - CH[2]) / 0.06) : 0;
+function unseenText() {
+  if (!UN) return; const m1 = x => (x / 1000).toFixed(2), H = UN.horizons, eH = UN.err_mm[H.length - 1], e1 = UN.err_mm[0], eb = UN.err_no_model_mm[H.length - 1];
+  $('unSay').textContent = 'Inside the innermost traced winding there is room for about ' + Math.round(UN.turns_to_centre) + ' more turns. If they are packed like the traced ones, that is about ' + m1(UN.inside_mm) + ' m of sheet (' + m1(UN.inside_lo) + ' to ' + m1(UN.inside_hi) + '), beyond the ' + m1(total) + ' m laid out here.';
+  $('unNote').textContent = 'Gold: ' + UN.ghost_turns + ' ghost turns, each the innermost traced turn made smaller by the mean pitch, ' + UN.pitch_mean.toFixed(2) + ' mm. ' + (UN.gaps.length ? 'Orange: the turn reported untraced, drawn midway between its neighbours. ' : '') + 'Tested by hiding turns that were traced: off by ' + e1.toFixed(2) + ' mm after one turn and ' + eH.toFixed(2) + ' mm after ' + H[H.length - 1] + ' (' + eb.toFixed(1) + ' mm with no model). That is more than one sheet spacing, so a ghost shows about where sheet lies, not which turn is which. Whether the core is wound solid, and how much lies outside the outermost traced winding, the meshes do not say.';
+  const NSV = 'http://www.w3.org/2000/svg', mk = (svg, n, a, txt) => { const e = document.createElementNS(NSV, n); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const b = $('unBar'); b.textContent = ''; const full = total + UN.inside_hi, X = v => 4 + v / full * 300;
+  b.setAttribute('aria-label', 'Sheet laid out, ' + m1(total) + ' metres; model of sheet still inside, ' + m1(UN.inside_mm) + ' metres, range ' + m1(UN.inside_lo) + ' to ' + m1(UN.inside_hi));
+  mk(b, 'rect', { x: X(0), y: 16, width: X(total) - X(0), height: 14, fill: '#e9ece6' }); mk(b, 'rect', { x: X(total), y: 16, width: X(total + UN.inside_mm) - X(total), height: 14, fill: 'none', stroke: '#ffd257', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' });
+  mk(b, 'line', { x1: X(total + UN.inside_lo), x2: X(total + UN.inside_hi), y1: 36, y2: 36, stroke: '#ffd257', 'stroke-width': 1.4 }); for (const v of [UN.inside_lo, UN.inside_hi]) mk(b, 'line', { x1: X(total + v), x2: X(total + v), y1: 32, y2: 40, stroke: '#ffd257', 'stroke-width': 1.4 });
+  mk(b, 'text', { x: X(0), y: 11 }, 'laid out, ' + m1(total) + ' m'); mk(b, 'text', { x: X(total + UN.inside_hi), y: 11, 'text-anchor': 'end' }, 'inside, model: ' + m1(UN.inside_mm) + ' m'); mk(b, 'text', { x: X(0), y: 50 }, 'outer end'); mk(b, 'text', { x: X(total + UN.inside_hi), y: 50, 'text-anchor': 'end' }, 'range ' + m1(UN.inside_lo) + ' to ' + m1(UN.inside_hi) + ' m');
+  const e = $('unErr'); e.textContent = ''; const hm = H[H.length - 1], ym = Math.max(eb, 1), EX = h => 30 + (h - 1) / Math.max(hm - 1, 1) * 300, EY = v => 96 - Math.min(v, ym) / ym * 76, line = a => a.map((v, i) => (i ? 'L' : 'M') + EX(H[i]).toFixed(1) + ' ' + EY(v).toFixed(1)).join('');
+  e.setAttribute('aria-label', 'Error of the model when traced turns are hidden, against how many turns inwards it predicts, with the error of no model for comparison');
+  for (const g of [0, ym / 2, ym]) { mk(e, 'line', { x1: 30, x2: 334, y1: EY(g), y2: EY(g), stroke: '#3a4045' }); mk(e, 'text', { x: 26, y: EY(g) + 3, 'text-anchor': 'end' }, g.toFixed(g ? 1 : 0)); }
+  mk(e, 'line', { x1: 30, x2: 334, y1: EY(UN.pitch_mean), y2: EY(UN.pitch_mean), stroke: '#7fd4ff', 'stroke-dasharray': '2 3' }); mk(e, 'text', { x: 36, y: EY(UN.pitch_mean) - 4, style: 'fill:#7fd4ff' }, 'one sheet spacing');
+  mk(e, 'path', { d: line(UN.err_no_model_mm), fill: 'none', stroke: '#8a9498', 'stroke-width': 1.6 }); mk(e, 'path', { d: line(UN.err_mm), fill: 'none', stroke: '#ffd257', 'stroke-width': 2.2 });
+  mk(e, 'text', { x: 30, y: 9 }, 'error when traced turns are hidden, mm'); mk(e, 'text', { x: 30, y: 112 }, '1 turn inwards'); mk(e, 'text', { x: 334, y: 112, 'text-anchor': 'end' }, hm + ' turns'); mk(e, 'text', { x: EX(hm) - 30, y: EY(eb) + 18, 'text-anchor': 'end' }, 'no model'); mk(e, 'text', { x: EX(hm) - 4, y: EY(eH) - 6, 'text-anchor': 'end', style: 'fill:#ffd257' }, 'model');
+}
+function setLens(name, on) {
+  if (name === 'curl' && !CU || name === 'unseen' && !UN) return; stop();
+  L.curl = name === 'curl' ? on : false; L.unseen = name === 'unseen' ? on : false; if (!L.curl) L.probe = null;
+  document.body.classList.toggle('lens-on', lensOn()); renderer.setClearColor(lensOn() ? 0x15181c : 0xd9dedb, 1);
+  $('bCurl').setAttribute('aria-pressed', String(L.curl)); $('bUn').setAttribute('aria-pressed', String(L.unseen)); elLens.classList.toggle('on', lensOn()); $('lensCurl').style.display = L.curl ? '' : 'none'; $('lensUnseen').style.display = L.unseen ? '' : 'none';
+  if (S.insp >= 0) selJoin(-1); S.userInk = null;
+  if (L.curl) { if (!L.stats) fillCurl(); curlText(); if (S.T < CH[1] - 0.02) { S.T = CH[1] - 0.013; sl.value = Math.round(S.T * 1000); } }
+  if (L.unseen) { unseenText(); if (S.T > CH[1] - 0.02) { S.T = 0; sl.value = 0; } }
+  follow = true; setT(S.T); applyPose(true);
+}
+$('bCurl').addEventListener('click', () => setLens('curl', !L.curl)); $('bUn').addEventListener('click', () => setLens('unseen', !L.unseen));
+document.querySelectorAll('#lens .seg button').forEach(b => b.addEventListener('click', () => { L.m = +b.dataset.m; fillCurl(); if (L.probe) setProbe(L.probe); else curlText(); }));
+{ let down = null; canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => { if (!down || !L.curl) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = canvas.getBoundingClientRect(), p = pick(e.clientX - r.left, e.clientY - r.top); if (p) setProbe(p); }); }
+function lensKey(e) {
+  const k = e.key.toLowerCase();
+  if (k === 'c') { setLens('curl', !L.curl); return true; } if (k === 'u') { setLens('unseen', !L.unseen); return true; }
+  if (!L.curl) return false;
+  if (k === '[' || k === ']') { const o = [2, 4, 8], i = o.indexOf(L.m) + (k === ']' ? 1 : -1); if (i >= 0 && i < 3) { L.m = o[i]; fillCurl(); if (L.probe) setProbe(L.probe); else curlText(); } return true; }
+  if ('wasd'.includes(k) && k.length === 1) { let p = L.probe; if (!p) { const m = WM.find(x => x.rank >= 0 && stateOf(x) >= 0) || WM[0]; p = { wi: WM.indexOf(m), r: m.nr >> 1, c: m.nc >> 1 }; } else p = { wi: p.wi, r: p.r + (k === 's' ? L.m : k === 'w' ? -L.m : 0), c: p.c + (k === 'd' ? L.m : k === 'a' ? -L.m : 0) }; setProbe(p, true); return true; }
+  if (k === 'r' && L.probe) { setProbe(L.probe); return true; }
+  return false;
+}
+
+// ---------- frame ----------
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', () => { resize(); if (follow) applyPose(true); });
+function frame(now) {
+  if (playing) { const T = T0 + (now - t0) / DUR; if (T >= 1) { setT(1); stop(); } else setT(T); sl.value = Math.round(S.T * 1000); $('tgI').checked = inkK() > 0.5; }
+  if (follow) applyPose(false); else controls.update();
+  if (L.probe && L.lap < 1) L.lap = Math.min(Math.max((performance.now() - L.lapT0) / 2600, 0), 1);
+  camera.updateMatrixWorld(); renderer.render(scene, camera); layout(); drawProbe();
+}
+resize(); setT(0); applyPose(true); msg.style.display = 'none';
+const credits = $('credits');
+window.__viz = {
+  ready: true, dur: DUR, D, WM, S, pose, camAt,
+  set(T, cr) { setT(T); credits.classList.toggle('on', !!cr); resize(); applyPose(true); camera.updateMatrixWorld(); renderer.render(scene, camera); layout(); drawProbe(); const gl = renderer.getContext(); gl.finish(); },
+  L, setLens, setProbe, pick, loopSum, fillCurl, lens(o) { if (o.name !== undefined) setLens(o.name || 'curl', !!o.name); if (o.m && o.m !== L.m) { L.m = o.m; fillCurl(); } if (o.probe !== undefined) setProbe(o.probe, true); if (o.lap !== undefined) L.lap = o.lap; },
+  checks() { return { anchors: WM.map(m => [m.w.w, +m.al.toFixed(3), m.outward]), nPrimary, nClear, nBelow, total, caps: CAPS.map(c => c[1]) }; }
+};
+if (!FILM) (function loop(now) { frame(now || performance.now()); requestAnimationFrame(loop); })();
+else window.__viz.set(0);
+})();
+</script>
+</body>
+</html>

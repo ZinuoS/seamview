@@ -1,0 +1,32 @@
+{
+ "what": "python seamview.py batch examples/PHerc0172/batch/manifest.json OUT --workers 2, on 29 Dec 2026, on the 53 published surfaces of PHerc. 0172 (volume 20241024131838), in a Linux virtual machine on a Mac (4 ARM cores, 4 GB of memory)",
+ "units": 53,
+ "failed": 0,
+ "workers": 2,
+ "machine_cores": 4,
+ "machine_memory_gb": 4,
+ "wall_seconds": 36.8,
+ "sum_of_unit_seconds": 68.0,
+ "largest_unit_peak_mb": 558,
+ "largest_surface_nodes": 1795795,
+ "output_mb_with_maps": 575,
+ "second_call_seconds_everything_kept": 1.3,
+ "three_shards_one_worker_each_seconds": [
+  22.6,
+  23.8,
+  24.4
+ ],
+ "three_shards_merged_equal_one_call": [
+  "summary_meshes.csv",
+  "summary_scrolls.csv",
+  "summary.json",
+  "failures.csv"
+ ],
+ "byte_for_byte_equal_to_examples_PHerc0172_results_lens": [
+  "windings.csv",
+  "scroll.json",
+  "look_first.csv",
+  "look_first_points.json"
+ ],
+ "note": "The files were in the page cache from an earlier, interrupted call, so the times are those of the computation and not of a cold disk. run and rowcal were not part of this demonstration: this scroll has no config for run, and no ink map was used."
+}

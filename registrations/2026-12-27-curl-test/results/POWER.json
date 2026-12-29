@@ -1,0 +1,70 @@
+{
+ "note": "simulation on held-out geometry; noise from development ink; no held-out ink read",
+ "neighbour_correlation_dev": 0.0470217361640332,
+ "n_perm": 400,
+ "results": {
+  "0.0": {
+   "planted_partial_correlation": -0.0,
+   "sims": 60,
+   "mean_T": -0.003657342502216216,
+   "sd_T": 0.04479144274446814,
+   "mean_null_sd": 0.04392698905744303,
+   "power_pass": 0.016666666666666666,
+   "share_weak_or_pass": 0.06666666666666667
+  },
+  "0.05": {
+   "planted_partial_correlation": -0.05,
+   "sims": 60,
+   "mean_T": -0.03319444468776181,
+   "sd_T": 0.04331239245561847,
+   "mean_null_sd": 0.044143571478518724,
+   "power_pass": 0.1,
+   "share_weak_or_pass": 0.2833333333333333
+  },
+  "0.08": {
+   "planted_partial_correlation": -0.08,
+   "sims": 60,
+   "mean_T": -0.05732925789422512,
+   "sd_T": 0.0481307298403941,
+   "mean_null_sd": 0.04430071349609312,
+   "power_pass": 0.25,
+   "share_weak_or_pass": 0.4
+  },
+  "0.1": {
+   "planted_partial_correlation": -0.1,
+   "sims": 60,
+   "mean_T": -0.08960577009165965,
+   "sd_T": 0.04505383509690146,
+   "mean_null_sd": 0.044392907114136675,
+   "power_pass": 0.4,
+   "share_weak_or_pass": 0.6333333333333333
+  },
+  "0.12": {
+   "planted_partial_correlation": -0.12,
+   "sims": 60,
+   "mean_T": -0.1019259003468967,
+   "sd_T": 0.047267057009729566,
+   "mean_null_sd": 0.04444973713009071,
+   "power_pass": 0.5166666666666667,
+   "share_weak_or_pass": 0.75
+  },
+  "0.15": {
+   "planted_partial_correlation": -0.15,
+   "sims": 60,
+   "mean_T": -0.12399622989576121,
+   "sd_T": 0.049092788974687884,
+   "mean_null_sd": 0.04399490753340523,
+   "power_pass": 0.7166666666666667,
+   "share_weak_or_pass": 0.85
+  },
+  "0.2": {
+   "planted_partial_correlation": -0.2,
+   "sims": 60,
+   "mean_T": -0.16430226998077285,
+   "sd_T": 0.045182185514363864,
+   "mean_null_sd": 0.04488112622676265,
+   "power_pass": 0.8666666666666667,
+   "share_weak_or_pass": 0.9666666666666667
+  }
+ }
+}

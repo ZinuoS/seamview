@@ -1,0 +1,59 @@
+{
+ "name": "PHerc. 0139",
+ "meshes": 37,
+ "failed": 0,
+ "nodes": 4389778,
+ "area_mm2": 151928.9,
+ "regions": 659,
+ "parameters": {
+  "version": "curlset 1",
+  "code": "a5992b6ca63ece33",
+  "voxel_um": 9.362,
+  "loops_mm": [
+   1.5,
+   3.0,
+   6.0
+  ],
+  "threshold_deg": 10.0,
+  "look_loop_mm": 3.0,
+  "look_deg": 10.0,
+  "top": 10,
+  "maps": true
+ },
+ "turn_1.5mm": {
+  "loops": 4134139,
+  "p50": 1.875,
+  "p95": 10.825,
+  "above_threshold": 0.05804
+ },
+ "mean_turn_1.5mm": {
+  "loops": 4145355,
+  "p50": 1.025,
+  "p95": 5.475,
+  "above_threshold": 0.01407
+ },
+ "turn_3mm": {
+  "loops": 3913481,
+  "p50": 3.275,
+  "p95": 16.575,
+  "above_threshold": 0.13272
+ },
+ "mean_turn_3mm": {
+  "loops": 3917643,
+  "p50": 1.225,
+  "p95": 5.875,
+  "above_threshold": 0.01585
+ },
+ "turn_6mm": {
+  "loops": 3491784,
+  "p50": 5.525,
+  "p95": 24.775,
+  "above_threshold": 0.27182
+ },
+ "mean_turn_6mm": {
+  "loops": 3482169,
+  "p50": 1.275,
+  "p95": 5.925,
+  "above_threshold": 0.01638
+ }
+}

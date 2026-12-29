@@ -1,0 +1,16 @@
+# Scrolls that `batch` refuses unless --allow-denied is given: the Grand Prize scrolls of the Vesuvius Challenge.
+# Each line is the sha256 of a catalogue name in one form: lower case, "pherc", the number without leading zeros,
+# so that the names themselves are not written here. Add a line with: python -c "import hashlib;print(hashlib.sha256(b'pherc9999').hexdigest())"
+65db6a340113a18bc7c5df428e53fe939ade4f4dbdaf4d7f7d739a265a2fdc46
+acc499a7c19af9c2ba6a5b5ea30ca9b2059fa46e1d853c2b9d35249f41466dea
+987de575236ea670142421428ffa83ed0ed75e2376da9bd402acfa429cd198c6
+b2ec18a0e3767b435938f607459f1d46acf568c8a4ef4af7df1899401541f05a
+e560431aec20b0570b62dd5cd7d45197988c84659b7a518c503bee4b63f3a211
+80d8bad0b3ccb55d072fb25938c949fcc1a5ce2f777b932cfffc191679033029
+814acce81eeacc8a8cf722183b3333297daf46a24bd14d1384562e516d624c35
+a59ec472a6946c5f3587e863d276c2edc711e1cf1ea4d0d9fa4c3093f3f03cd2
+9275ff22aed89c4e3ecd36ce2414dcbc68c0584837b14aa944f5c0e3afe7ff19
+c36c08477a1941700a3ad1464645a5f095e0ffd2e9952a160ae35c84edcf278a
+30e3118080141826ebe4bdacdb4d9eb283f0f7e5cb28b78f52ca9a077a7f6388
+c7358ba35c651baec6db9b14e4b1af15735d02913df9264bba34192f864c0832
+f34e51658e7669ee0a8c3a5a2e3d482a11dc5c232becd742adfcee5c73231dd6

@@ -1,0 +1,10 @@
+{
+ "scrolls": [
+  {
+   "name": "PHerc. 0172",
+   "meshes": "../../../configs/PHerc0172_all.json",
+   "volume": "20241024131838",
+   "voxel_um": 7.91
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "scroll": "PHerc. 0139",
+ "patch_mm": 10.0,
+ "loop_mm": 3.0,
+ "margin_mm": 2.0,
+ "measure": "q_coh",
+ "gap_mm": 1.0,
+ "min_apart": 6,
+ "match_tol_mm": 7.5,
+ "n_perm": 5000,
+ "boot": 2000,
+ "seed": 139,
+ "pass_p": 0.01,
+ "weak_p": 0.05,
+ "pass_effect": -0.08,
+ "void_min_windings": 15,
+ "void_min_patches": 250,
+ "seam_strip_mm": [
+  2.0,
+  17.0
+ ],
+ "pair_patch_mm": 5.0,
+ "pair_same_mm": 0.1,
+ "pair_ident_mm": 0.002,
+ "pair_same_frac": 0.8,
+ "pair_ident_frac": 0.2,
+ "pairs": [
+  [
+   "w041",
+   "w042"
+  ],
+  [
+   "w045",
+   "w046"
+  ]
+ ],
+ "rating_seed": 1391,
+ "rating_per_tercile": 2,
+ "rating_repeats_per_tercile": 8,
+ "rating_min_rated": 100,
+ "rating_min_retest": 0.4,
+ "pair_measure": "q_con"
+}
