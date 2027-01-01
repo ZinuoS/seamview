@@ -34,7 +34,7 @@
 
 ## (d) Row calibration
 
-- Registration sha256 `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270`, dated 27 Dec 2026. **It was registered before the scoring.** The signature file says: "She has not said that she read REGISTRATION_rowcal.md." The signature was saved four seconds before the result.
+- Registration sha256 `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270`, dated 27 Dec 2026. **It was registered before the scoring.** Its signature file records that I had "not said" that I had read the text. The signature was saved four seconds before the result.
 - The registration predicted that 50 to 71 % of patches of the maps as published would pass the 1 % threshold. The observed 84.1 % is outside that range.
 - A single straight band can pass for rows, and the 0.1 % column is a fitted tail that this sample cannot test.
 - `rowcal.py` as registered stops under a later SciPy; the file at the top of the repository has one integer cast added and gives the same surrogates (`CHANGES.md`). The registered file is kept unchanged.
