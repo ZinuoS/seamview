@@ -1,0 +1,38 @@
+{
+ "name": "PHerc. 0172",
+ "surfaces": 44,
+ "failed": 0,
+ "strain_rms_before_median": 0.031415,
+ "strain_rms_after_median": 0.019046,
+ "removable_share_median": 0.5916,
+ "removable_share_range": [
+  0.3817,
+  0.9664
+ ],
+ "parameters": {
+  "version": "flat 2",
+  "code": "5908822844514db3",
+  "voxel_um": 7.91,
+  "sub_mm": 0.75,
+  "tear": 0.25,
+  "maps": true,
+  "tifxyz": true
+ },
+ "on_surface_max_vox": 0.00057,
+ "off_surface_nodes": 0,
+ "overlap_nodes": 8665,
+ "rim_nodes_left_out": 372,
+ "bridge_pairs_cut": 408,
+ "turned_triangles_cut": 0,
+ "area_kept_median": 0.97415,
+ "strain_rms_relaxed_grid_median": 0.021103,
+ "held_out_share_median": 0.48225,
+ "strain_given_node_median": 0.02729,
+ "strain_written_node_median": 0.02522,
+ "strain_given_2node_median": 0.027432,
+ "strain_written_2node_median": 0.023283,
+ "strain_given_sub_median": 0.031574,
+ "strain_written_sub_median": 0.021181,
+ "strain_given_2sub_median": 0.042387,
+ "strain_written_2sub_median": 0.031192
+}

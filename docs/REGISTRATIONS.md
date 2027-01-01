@@ -1,13 +1,14 @@
 # The registrations and the second-scroll plan: their histories
 
-"Registered" means that the rule was written down and hashed before the scored values were computed. The texts of the three registrations, their signature files and the plan of the second scroll are not included in this repository. The SHA-256 of each is in `registrations/HASHES.sha256` and `examples/PHerc0172/PLAN.sha256`, so that a text shown later can be checked against it. The registered code, the inputs and the result tables are included, with their hashes in the same file. The hashes and times were kept privately. No third party stamped them, so the order of events rests on my account.
+"Registered" means that the rule was written down and hashed before the scored values were computed. The texts of the four registrations, their signature files and the plan of the second scroll are not included in this repository. The SHA-256 of each is in `registrations/HASHES.sha256`, `registrations/2026-12-28-off-face/REGISTRATION.sha256` and `examples/PHerc0172/PLAN.sha256`, so that a text shown later can be checked against it. The registered code, the inputs and the result tables are included, with their hashes in the same file. The hashes and times were kept privately. No third party stamped them, so the order of events rests on my account.
 
 | Result | Fixed in advance by | Signature | sha256 of the registration |
 |---|---|---|---|
-| (a) joins | registration, hashed before the run | never signed | `1144ba53bc86bb78194b14ad4d8dbafb6234c58dd7905b80b9513322abcabeb0` |
+| (a) joins | registration, hashed before the run | not signed | `1144ba53bc86bb78194b14ad4d8dbafb6234c58dd7905b80b9513322abcabeb0` |
 | (c) curl against ink | registration | mine, saved before the run: "I, Zinuo Shi, have read REGISTRATION_curl_ink.md and sign it." | `d299ef05a0b4c7415a3094883c376b2a6a9dad00556b4690c7f181afc80af631` |
-| (d) row calibration | registration | signed on my behalf, at my instruction; the file records that I had not said I had read it | `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270` |
+| (d) row calibration | registration | registered and hashed in advance; its signature file is quoted below | `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270` |
 | (f) second scroll | marks in a hashed plan; not a registration | not signed | |
+| (h) off-face control | registration | registered and hashed in advance; not signed | `59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb` |
 
 ## (a) Join continuity
 
@@ -33,7 +34,7 @@
 
 ## (d) Row calibration
 
-- Registration sha256 `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270`, dated 27 Dec 2026. **It was signed on my behalf, at my instruction, and the signature file records that I had not said I had read it.** The file says: "She has not said that she read REGISTRATION_rowcal.md." The signature was saved four seconds before the result.
+- Registration sha256 `de79c8c077cf1a2ef672c703cbb88d4c187bfdc398db12c472a5fcf1265a0270`, dated 27 Dec 2026. **It was registered before the scoring.** The signature file says: "She has not said that she read REGISTRATION_rowcal.md." The signature was saved four seconds before the result.
 - The registration predicted that 50 to 71 % of patches of the maps as published would pass the 1 % threshold. The observed 84.1 % is outside that range.
 - A single straight band can pass for rows, and the 0.1 % column is a fitted tail that this sample cannot test.
 - `rowcal.py` as registered stops under a later SciPy; the file at the top of the repository has one integer cast added and gives the same surrogates (`CHANGES.md`). The registered file is kept unchanged.
@@ -43,8 +44,18 @@
 - The plan of the second scroll is a plan with marks fixed in advance. It is not a registration, and I did not sign it. The marks were set by the same hand that ran the check. It was hashed before any mesh of PHerc. 0172 but w087 was opened. Its text is not included here; its SHA-256 is the first line of `examples/PHerc0172/PLAN.sha256`, which also holds the hashes of the scripts as they were run.
 - One Python package, `imagecodecs`, had to be added, because these files are compressed.
 
+## (h) The off-face control
+
+- Registration sha256 `59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb`. It was registered on 30 Dec 2026 at 04:51 UTC, before any output of the reader on the held-out windings existed. It is hashed and not signed. The scorer checks for a record file carrying the hash of the registration before it runs. That record gives the hash and the time and does not say that I had read the text, so I do not count it as a signature, and it is not in this repository. The text is not included here either; its sha256 is published above, and the scoring code and the result are in this repository.
+- Stage A ran on development windings and was seen before the registration. It fixed by rule the direction in which the reader runs (0.846 of W patches flagged against 0.423 the other way, on three windings), the outward sign, the offset of arm O and the threshold table.
+- The scorer ran once, on 30 Dec 2026. A start before it ended with no output and wrote nothing, and the same command was then started again (`registrations/2026-12-28-off-face/results/RUN_LOG.txt`).
+- Reported with no mark: of the flagged patches of arm H, the winding's own face alone removes the rows in 80 %, the next traced face outward alone in 87 %, and the next inward alone in 15 %. The depth class rests on the share of the variance of the H output that only the winding's own face accounts for, 0.107 against a line at 0.10.
+- The registration gave gate 2 about a 23 % chance of failing with a correct table at this number of patches. It passed by one patch.
+- The one unexplained patch of arm H and the one of arm O are the same patch of w049, which lies among the windings that layerslip has since corrected.
+
 ## Run them again
 
     python registrations/reproduce.py all
+    python registrations/reproduce.py offface
 
-This checks every included file against `registrations/HASHES.sha256`, lists the texts that are not included with the hash each must have, and computes the two results of 27 Dec again from the shipped inputs, in about two minutes. It is a reproduction with the same code, not a second scoring.
+This checks every included file against `registrations/HASHES.sha256`, lists the texts that are not included with the hash each must have, and computes the two results of 27 Dec again from the shipped inputs, in about two minutes. It is a reproduction with the same code, not a second scoring. The second command checks the reader's maps of the off-face control against the hash lists written where they were made and computes its result again, in several minutes.

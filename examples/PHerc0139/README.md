@@ -8,6 +8,7 @@ Not a Grand Prize scroll. 37 published windings, w023 to w059; w042 and w046 are
 | `unroll.html` | the page, one offline file of 10.4 MB. Keys: space to play, 1 to 5 for the stages, C for the curl lens, U for the unseen lens | `run`, then the page lenses |
 | `seams.csv`, `seams.json`, `joins.json` | the seam table and the geometric joins | `run`, 27 Dec 2026 |
 | `lens/` | `windings.csv`, `scroll.json`, `look_first.csv`, `look_first_points.json` | `lens`, 28 Dec 2026 |
+| `flat/` | `flat.csv` and `scroll.json` (strain before and after), `scales.csv` and `strain_hist.csv` (the same at eight spacings, and by triangle), `beside_slim.csv` (`flat` against SLIM on the same grid) | `flat`; `analysis/flat_scales.py`; SLIM through libigl, whose script is not included |
 | `lens_controls.json`, `gauss_bonnet.json` | controls of the lens | `analysis/`, 28 Dec 2026 |
 | `lenses.json` | numbers of the page lenses | `run` or `page-lens` |
 | `near_neighbour.json` | the seam measure against the nearest wrong neighbours, exploratory | `analysis/near_neighbour.py`, 28 Dec 2026 |
@@ -17,7 +18,9 @@ Not a Grand Prize scroll. 37 published windings, w023 to w059; w042 and w046 are
 | `not_reproducible_here/` | the comparison with a second trace that is not published, 27 Dec 2026 | |
 
 ## Get the data
-The meshes are the `*.tifxyz` folders under `PHerc0139/segments/` in the organisers' open data (https://scrollprize.org/data). Put `segments/` at `configs/DATA/segments/` and the 37 ink images named in the manifest at `configs/DATA/ink/`. For `configs/PHerc0139_58um.json` the meshes are enough. The names under `ink/` are local ones (winding, two underscores, the published file name); the sha256 says which file is meant. The download itself was not tried for this release: the machines used could not reach the public bucket.
+The meshes are the `*.tifxyz` folders under `PHerc0139/segments/` in the organisers' open data (https://scrollprize.org/data). Put `segments/` at `configs/DATA/segments/` and the 37 ink images named in the manifest at `configs/DATA/ink/`. For `configs/PHerc0139_58um.json` the meshes are enough. The names under `ink/` are local ones (winding, two underscores, the published file name); the sha256 says which file is meant. The meshes are 111 files, 62 MB. This line has not been run, because the machines used could not reach the public bucket:
+
+    aws s3 cp --no-sign-request --recursive --exclude "*" --include "*-on-20250728140407-9.362um.tifxyz/*" s3://vesuvius-challenge-open-data/PHerc0139/segments/ configs/DATA/segments/
 
 ## What was run again on 28 Dec 2026
 From the 111 public mesh files, all of which match the manifest:

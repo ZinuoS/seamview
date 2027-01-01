@@ -1,0 +1,5 @@
+villa_commit=5432721
+stage=B
+direction=reverse
+seconds= W=118 H=97 O=79 Rraw=84 X=82
+gpu=NVIDIA L40S

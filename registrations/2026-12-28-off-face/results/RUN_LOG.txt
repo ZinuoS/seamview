@@ -1,0 +1,3 @@
+started, registration 59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb
+wrote results/HELDOUT.json: PASS
+technical note: a first start of the scorer at 12:03 ET on 30 Dec ended with no output and wrote nothing (the process did not survive the shell that started it; results/ did not exist). The same command was started again, detached, and wrote the result above.

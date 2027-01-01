@@ -5,7 +5,8 @@
     python registrations/reproduce.py hashes     every file named in HASHES.sha256 that is in this repository; the registration texts are not, and are listed by hash
     python registrations/reproduce.py curl       the curl-against-ink test (about a minute), compared with its results file
     python registrations/reproduce.py rowcal     the row calibration check (about a minute), compared with its results file
-    python registrations/reproduce.py all
+    python registrations/reproduce.py all        the three lines above
+    python registrations/reproduce.py offface    the off-face control of 30 Dec (several minutes), compared with its results file
 
 This is a reproduction, not a second scoring: the registered code is imported unchanged, its lock is not touched,
 nothing is written into the registration folders, and the numbers printed are compared with the files written by the
@@ -64,10 +65,44 @@ def rowcal():
     print('largest difference from the recorded results/HELDOUT.json: %.2e' % w); return 0 if w < 1e-6 else 1
 
 
+def offface():
+    """The off-face control: the maps are checked against the hash lists written where they were made, then the registered
+    arithmetic (bf_score.run, imported unchanged) is run on them and compared with the one recorded result. One map is shipped
+    packed (bz2); it is unpacked into a temporary folder and checked against its hash like the rest. Nothing is written here."""
+    import bz2, shutil, tempfile
+    OF = os.path.join(HERE, '2026-12-28-off-face'); B, A = os.path.join(OF, 'stageB'), os.path.join(OF, 'stageA'); rec = json.load(open(os.path.join(OF, 'results', 'HELDOUT.json')))
+    S = json.load(open(os.path.join(OF, 'split_copy.json'))); dev = set(S['dev']); held = [w for w in S['laid'] if w not in dev and w not in S['aside']]; bad = n = 0; packed = {}
+    for w in held:
+        for line in open(os.path.join(B, w + '.sha256')):
+            h, name = line.split(); q = os.path.join(B, name); n += 1
+            if os.path.exists(q): ok = sha(q) == h
+            elif os.path.exists(q + '.bz2'): data = bz2.decompress(open(q + '.bz2', 'rb').read()); ok = hashlib.sha256(data).hexdigest() == h; packed[name] = data
+            else: ok = False
+            bad += not ok
+            if not ok: print('DIFFERENT:', name)
+    want = {l.split()[1]: l.split()[0] for l in open(os.path.join(A, 'HASHES_stageA.txt')) if re.match(r'^[0-9a-f]{64}  \S+$', l.strip())}
+    for name in sorted(os.listdir(A)):
+        if name.endswith('.tif'): n += 1; ok = sha(os.path.join(A, name)) == want.get(name); bad += not ok
+    print('off-face control: %d map and record files checked against the hash lists, %d not matching' % (n, bad))
+    if bad: return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        moved = {name[:4] for name in packed}
+        for name, data in packed.items(): open(os.path.join(tmp, name), 'wb').write(data)
+        for w in moved:
+            for name in os.listdir(B):
+                if name.startswith(w + '__') and name.endswith('.tif'): shutil.copy(os.path.join(B, name), os.path.join(tmp, name))
+        sys.path.insert(0, OF); R = importlib.import_module('bf_score')
+        got = json.loads(json.dumps(R.run(held, lambda k: A if k in dev else tmp if k in moved else B, False)))
+    w = worst(got, rec); m = got['measures']
+    print('off-face control, %d held-out windings: verdict %s; W flagged %.3f; turned W %.1f and %.1f per cent at nominal 10 and 1; rotation ratio %.3f; strips %.3f and %.3f; slid control %.3f and %.3f; U %.4f (H) and %.4f (O)' % (got['windings'], got['verdict'], m['flag_W'], 100 * m['Wt_at_10'], 100 * m['flag_Wt'], m['rot_ratio'], m['strip_stay'], m['strip_follow_ratio'], m['removed_by_slid_H'], m['removed_by_slid_O'], m['U_H'], m['U_O']))
+    print('largest difference from the recorded results/HELDOUT.json: %.2e' % w); return 0 if w < 1e-6 else 1
+
+
 if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else ''
-    if c not in ('hashes', 'curl', 'rowcal', 'all'): sys.exit(__doc__)
+    if c not in ('hashes', 'curl', 'rowcal', 'all', 'offface'): sys.exit(__doc__)
     sys.dont_write_bytecode = True; bad = 0
     for name, f in (('hashes', hashes), ('curl', curl), ('rowcal', rowcal)):
         if c in (name, 'all'): bad += f()
+    if c == 'offface': bad += offface()
     sys.exit(1 if bad else 0)

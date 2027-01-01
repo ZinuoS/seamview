@@ -28,7 +28,7 @@ On the login node, from the top of the repository, with an interpreter that has 
     cat /path/on/shared/storage/out/failures.csv
     head /path/on/shared/storage/out/summary_scrolls.csv
 
-`OUTDIR` must be on storage that every node sees. The manifest is described in `batch.py` and in the main README.
+`OUTDIR` must be on storage that every node sees. The manifest is described in `batch.py` and in `docs/METHODS.md`.
 
 ## What to expect
 
@@ -41,4 +41,4 @@ On the login node, from the top of the repository, with an interpreter that has 
 
 ## What was and was not tested
 
-Tested: `bash -n` and shellcheck 0.11.0 on the three files; `--dry-run`; and a rehearsal on one machine in which a stand-in for `sbatch` ran the array tasks one after another, after which the merged tables equalled those of a single `batch` call byte for byte. **Not tested: a real Slurm cluster.** Option names are standard `sbatch` ones, but partitions, limits and module set-up differ from site to site.
+Tested: `bash -n` and shellcheck 0.11.0 on the three files; `--dry-run`; and a rehearsal on one machine in which a stand-in for `sbatch` ran the array tasks one after another, after which the merged tables equalled those of a single `batch` call byte for byte. On 29 Dec 2026 `lens` ran on one Slurm cluster as an array of 4 tasks: 53 surfaces, none failed (`examples/PHerc0172/batch/cluster_run_29dec.json`; recorded from the terminal, and the tables written on the cluster are not included). Option names are standard `sbatch` ones, but partitions, limits and module set-up differ from site to site.

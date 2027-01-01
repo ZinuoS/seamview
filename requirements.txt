@@ -1,5 +1,5 @@
-numpy
-scipy
-pillow
-tifffile
-imagecodecs
+numpy>=2.2,<3
+scipy>=1.15,<2
+pillow>=12
+tifffile>=2025.5.10
+imagecodecs>=2025.3.30

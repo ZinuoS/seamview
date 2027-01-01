@@ -2,7 +2,7 @@
 # MIT License. Copyright (c) 2026 Zinuo Shi
 """batch: run seamview over many scrolls or scan volumes, unattended, resumable, and split over an array of jobs.
 
-    python seamview.py batch MANIFEST OUTDIR [--workers N] [--shard I/N] [--merge] [--partial] [--no-maps] [--allow-denied]
+    python seamview.py batch MANIFEST OUTDIR [--workers N] [--shard I/N] [--merge] [--partial] [--no-maps] [--flat] [--allow-denied]
     (or: python batch.py MANIFEST OUTDIR ...)
 
 MANIFEST is JSON ({"scrolls": [...]}, or a list) or CSV with these fields for each scroll or volume; paths are taken
@@ -22,6 +22,8 @@ writes OUTDIR/units/UNIT.log. A unit that fails is put on the failure list and t
 
 --workers N     units worked on at once (a surface of 1.8 million nodes held 558 MB; see README)
 --shard I/N     work only on units I, I+N, I+2N, ... of the list (I from 0 to N-1) and do not merge; for array jobs
+--flat          also run `flat` on every surface (one more unit for each): OUTDIR/SCROLL/flat/ and summary_flat.csv;
+                give it to every call of one batch, the merge included
 --merge         only gather what is finished into the tables; refuses while units are unfinished, unless --partial
 Without --shard the batch works on every unit and then merges.
 
@@ -30,7 +32,8 @@ Merged tables, with nothing in them that depends on the day, the machine or how 
     OUTDIR/summary_scrolls.csv    one row per scroll or volume
     OUTDIR/summary.json           both, with the failure list
     OUTDIR/failures.csv           unit, kind, reason
-    OUTDIR/SCROLL/lens/           what `lens` writes for that scroll; SCROLL/run/ and SCROLL/rowcal/ likewise
+    OUTDIR/SCROLL/lens/           what `lens` writes for that scroll; SCROLL/run/, SCROLL/rowcal/ and SCROLL/flat/ likewise
+    OUTDIR/summary_flat.csv       with --flat: one row per surface, the columns of flat.csv
 Times and memory are in OUTDIR/batch.log and in the done files only.
 
 Scrolls named in batch_denylist.sha256 are refused unless --allow-denied is given (exit code 3, nothing is read)."""
@@ -99,13 +102,14 @@ def meshes_of(s):
     return s['voxel_um'], list(zip(ids, found))
 
 
-def units_of(scrolls, out, maps):
+def units_of(scrolls, out, maps, flat=False):
     U = []
     for s in scrolls:
         d = os.path.join(out, s['slug'])
         if s.get('meshes'):
             um, ms = meshes_of(s); s['_um'], s['_meshes'] = um, ms
             for i, p in ms: U.append(dict(id=f"{s['slug']}__lens__{i}", kind='lens', slug=s['slug'], mesh_id=i, paths=[p], out=os.path.join(d, 'lens'), um=um, maps=maps))
+            for i, p in ms if flat else []: U.append(dict(id=f"{s['slug']}__flat__{i}", kind='flat', slug=s['slug'], mesh_id=i, paths=[p], out=os.path.join(d, 'flat'), um=um, maps=maps))
         if s.get('config'): U.append(dict(id=f"{s['slug']}__run", kind='run', slug=s['slug'], paths=[s['config']], out=os.path.join(d, 'run')))
         if s.get('ink'):
             if not s.get('mm_per_px'): sys.exit(f"{s['name']}: ink maps need mm_per_px")
@@ -124,6 +128,9 @@ def key_of(u):
     """sha256 over the input files, the parameters and the code of one unit."""
     import curlset
     if u['kind'] == 'lens': return sha_text(curlset.digest(u['paths'][0]) + json.dumps(lens_par(u), sort_keys=True))        # the key `lens` itself keeps for a surface
+    if u['kind'] == 'flat':
+        import flat
+        return sha_text(curlset.digest(u['paths'][0]) + json.dumps(flat.params(u['um'], maps=u['maps']), sort_keys=True))      # the key `flat` itself keeps for a surface
     if u['kind'] == 'rowcal': return sha_text(sha_file(u['paths'][0]) + json.dumps([u['mm_per_px'], u['invalid']]) + sha_file(os.path.join(HERE, 'rowcal.py')))
     cfg = json.load(open(u['paths'][0])); base = os.path.dirname(os.path.abspath(u['paths'][0])); rp = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
     parts = [sha_file(u['paths'][0]), sha_file(os.path.join(HERE, 'seamview.py')), sha_file(os.path.join(HERE, 'curlset.py'))]
@@ -140,6 +147,12 @@ def child(unit_file):
         os.makedirs(os.path.join(u['out'], 'meshes'), exist_ok=True); par = lens_par(u)
         _, rec, how, _, _ = curlset._task((u['mesh_id'], u['paths'][0], u['out'], u['um'], par, LENS['loops'], LENS['thr'], LENS['look_loop'], LENS['look_deg'], LENS['top'], LENS['chunk'], u['maps']))
         print(f"lens {u['mesh_id']}: {rec['row']['status']}, {how}")
+        if rec['row']['status'] != 'ok': sys.exit(rec['row']['status'])
+    elif u['kind'] == 'flat':
+        import flat
+        os.makedirs(os.path.join(u['out'], 'meshes'), exist_ok=True)
+        _, rec, how, _, _ = flat._task((u['mesh_id'], u['paths'][0], u['out'], u['um'], flat.params(u['um'], maps=u['maps'])))
+        print(f"flat {u['mesh_id']}: {rec['row']['status']}, {how}")
         if rec['row']['status'] != 'ok': sys.exit(rec['row']['status'])
     elif u['kind'] == 'run':
         import seamview
@@ -185,7 +198,7 @@ def merge(scrolls, U, out, partial, say):
     import curlset
     udir = os.path.join(out, 'units'); S = state(U, udir); open_ = [i for i, s in S.items() if s == 'open']
     if open_ and not partial: say(f'{len(open_)} of {len(U)} units are not finished (for instance {open_[0]}). Run the remaining shards, or give --partial.'); return 4
-    fails = [json.load(open(os.path.join(udir, i + '.failed.json'))) for i, s in S.items() if s == 'failed']; mesh_rows, scroll_rows = [], []
+    fails = [json.load(open(os.path.join(udir, i + '.failed.json'))) for i, s in S.items() if s == 'failed']; mesh_rows, scroll_rows, flat_rows = [], [], []
     for s in scrolls:
         d = os.path.join(out, s['slug']); row = dict(scroll=s['name'], volume=s.get('volume', ''), voxel_um=s.get('_um', s.get('voxel_um', '')))
         keep = [(i, p) for i, p in s.get('_meshes', []) if S[f"{s['slug']}__lens__{i}"] == 'done']      # a surface that failed is on the failure list, not in the tables
@@ -198,6 +211,13 @@ def merge(scrolls, U, out, partial, say):
             row.update(meshes=tot['meshes'], failed=tot['failed'], nodes=tot['nodes'], area_mm2=tot['area_mm2'], regions=tot['regions'])
             for k in ('mean_turn_3mm', 'turn_3mm'):
                 for q in ('p50', 'p95', 'above_threshold'): row[f'{k}_{q}'] = tot.get(k, {}).get(q, '')
+        keep = [(i, p) for i, p in s.get('_meshes', []) if S.get(f"{s['slug']}__flat__{i}") == 'done']
+        if keep:
+            import flat
+            setf = os.path.join(d, 'flat_set.json'); _write(setf, json.dumps(dict(name=s['name'], voxel_um=s['_um'], meshes=[dict(id=i, mesh=p) for i, p in keep]), indent=1))
+            tot, rows = flat.run(setf, os.path.join(d, 'flat'), maps=next(u['maps'] for u in U if u['slug'] == s['slug'] and u['kind'] == 'flat'), quiet=True)      # every finished surface is kept as it is
+            flat_rows += [dict(scroll=s['name'], volume=s.get('volume', ''), **r) for r in rows]
+            row.update({'flat_' + k: tot[k] for k in ('surfaces', 'strain_rms_before_median', 'strain_rms_after_median', 'removable_share_median', 'strain_rms_relaxed_grid_median', 'on_surface_max_vox', 'off_surface_nodes')})
         if s.get('config') and S[f"{s['slug']}__run"] == 'done':
             a = json.load(open(os.path.join(d, 'run', 'seams.json')))['summary']; a = a.get('A_15mm', next(iter(a.values())))
             row.update({'seam_' + k: a.get(k, '') for k in ('joins', 'mean_r', 'control_mean', 'mean_percentile', 'joint_p', 'verdict')})
@@ -209,6 +229,7 @@ def merge(scrolls, U, out, partial, say):
     def table(path, rows):
         cols = list(dict.fromkeys(c for r in rows for c in r)); curlset._csv(path, [cols] + [[r.get(c, '') if r.get(c) is not None else '' for c in cols] for r in rows])
     table(os.path.join(out, 'summary_meshes.csv'), mesh_rows); table(os.path.join(out, 'summary_scrolls.csv'), scroll_rows)
+    if any(u['kind'] == 'flat' for u in U): table(os.path.join(out, 'summary_flat.csv'), flat_rows)
     curlset._csv(os.path.join(out, 'failures.csv'), [['unit', 'kind', 'reason']] + [[f['unit'], f['kind'], f['reason']] for f in fails])
     _write(os.path.join(out, 'summary.json'), json.dumps(dict(units=len(U), finished=sum(s == 'done' for s in S.values()), failed=len(fails), open=len(open_), scrolls=scroll_rows, meshes=mesh_rows, failures=fails), indent=1))
     say(f'merged: {len(scroll_rows)} scrolls, {len(mesh_rows)} surfaces, {len(fails)} failed units, {len(open_)} open; tables in {out}'); return 2 if fails else 0
@@ -220,8 +241,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('manifest'); ap.add_argument('out')
     ap.add_argument('--workers', type=int, default=1); ap.add_argument('--shard', default=None, help='I/N, I from 0 to N-1'); ap.add_argument('--merge', action='store_true'); ap.add_argument('--partial', action='store_true')
     ap.add_argument('--no-maps', action='store_true', help='do not keep the curl maps of each surface'); ap.add_argument('--allow-denied', action='store_true', help='work on scrolls named in the deny-list'); ap.add_argument('--deny-list', default=os.path.join(HERE, 'batch_denylist.sha256'))
-    ap.add_argument('--list', action='store_true', help='print the units and stop')
-    a = ap.parse_args(argv); scrolls = read_manifest(a.manifest); U = units_of(scrolls, a.out, not a.no_maps)
+    ap.add_argument('--list', action='store_true', help='print the units and stop'); ap.add_argument('--flat', action='store_true', help='also run `flat` on every surface')
+    a = ap.parse_args(argv); scrolls = read_manifest(a.manifest); U = units_of(scrolls, a.out, not a.no_maps, a.flat)
     bad = denied(scrolls, U, a.deny_list)
     if bad and not a.allow_denied: print(f'REFUSED: {len(bad)} entries are on the deny-list ({a.deny_list}): {", ".join(bad)}. Nothing was read. Take them out of the manifest; --allow-denied overrides this.'); return 3
     if a.list: print('\n'.join(u['id'] for u in U)); return 0

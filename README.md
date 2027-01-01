@@ -1,52 +1,61 @@
-# seamview: lay traced windings edge to edge, check every seam, and map where a traced surface is not a bent sheet
+# seamview: geometric checks for the surfaces and outputs that ink detection depends on
 
 Zinuo Shi
 
 **Preprint:** [Seams, curl and rows: geometric instruments for checking traced Herculaneum scrolls](docs/seamview_preprint.pdf)
 
-**Why this exists.** A carbonised scroll is read from two things made by machine: surfaces traced through a CT scan, and an ink prediction sampled on them. Both are trained and judged on places believed to be good, and a whole scroll has thousands of segments that nobody can inspect by eye. seamview gives three measurements that say where a traced surface and an ink prediction can be trusted, before anyone reads from them or trains a model on them. It runs on a laptop with no GPU and no labels, on the community's tifxyz surfaces and ink images, on one scroll or on many in batch and on a cluster.
+Ink detection reads a carbonised Herculaneum scroll from two things made by machine: a surface traced through the CT scan for each winding (one turn of the rolled sheet), and a model's ink prediction on that surface. Nobody can check either by eye across a whole scroll. seamview has one tool that changes a surface and four that test one: it writes each surface again on a grid with less strain, lists the places in the scan to look at, and puts a measured error rate on the rows of an ink prediction, with no labels and no GPU.
 
-## What this is for
+![flat: the strain it takes out of one winding, with the grid lines as it moved them, and the strain of the grid before and after](docs/fig_flat_lead.png)
 
-I developed seamview on PHerc. 0139 because the organisers' published ink prediction of it shows rows of writing that the eye can see. That makes it a place with a known answer, where an instrument can be checked. The instruments are meant for where the eye cannot decide: windings where the ink prediction is faint, patchy or disputed; whole scrolls, whose thousands of segments nobody will inspect one by one; and decisions that should not rest on an impression, such as which patches go into training an ink model, where a false positive teaches the model the wrong thing.
+*`flat` on one winding of PHerc. 0139: (a) the strain it takes out, with the grid lines as it moved them, the movement exaggerated; (b, c) the strain before and after, on one scale. These are strain maps, and nothing has been rendered. Surface: Vesuvius Challenge, CC BY-NC 4.0.*
 
-- `rowcal` turns "this patch is arranged in rows" into a p-value with a measured false-alarm rate, which an eye does not state. It is designed as a blind screen for text-like structure on material nobody has read, as a filter or weight for training and fine-tuning patches, and as a stopping rule when searching segments.
-- `run` says whether two windings meet at the height the geometry gives, before anyone reads across the join.
-- `lens` marks where a traced surface is not a bent flat sheet: a candidate mask for places where flattening or ink sampling may go wrong.
+## Try it on your own segments
 
-How far this is shown: the calibration holds on turned maps of a scroll with visible text. The step to faint or blank material is the blank-surface control and the blind run of "Where this goes next", and neither has been run. seamview measures; it does not itself detect ink or unwrap a scroll.
+    python seamview.py flat SEGMENTS/ out/flat --voxel-um VOXEL_UM
+    python seamview.py lens SEGMENTS/ out/lens --voxel-um VOXEL_UM
 
-## What works today
+`SEGMENTS/` is a folder of tifxyz surfaces, `VOXEL_UM` is the voxel size of the scan in micrometres, and `lens` writes a list of places to look at, as a points file for VC3D. `flat` writes each surface again as a tifxyz: on all 81 windings of two scrolls the written grid has less strain than the published one at 0.75 mm and at 1.5 mm, and on the nodes it moves it ends at the energy of SLIM, the solver behind the existing flattening tools, in a median 4.2 s a surface. Use the written grid at 0.75 mm and above and the published one below.
 
-- **The seam measure passes the mark set before the run.** On PHerc. 0139 the mean r is 0.276 over 33 true joins and -0.008 for the shifted control, and the registered mark is met at 0.787 against 0.75.
-- **The row calibration holds its nominal rates on windings it never saw:** on 20 windings it was not made from, nominal 10 % and 1 % false-alarm rates came out at 6.2 % and 0.7 %, on maps turned sideways.
-- **The curl map repeats on the next winding on two scrolls (r 0.665 and 0.641)**, and falls to 0.008 and 0.036 when one map is shifted. How the published windings were made is not documented, so the repetition may be expected by construction.
-- **The lens returns the analytic answer on test surfaces:** zero on a bent flat sheet, and the enclosed area over the squared radius on a sphere cap (`tests/test_lens.py`).
-- **It runs from public data, and one command computes the registered results again:** `python registrations/reproduce.py all`.
-- **It scales.** `batch` ran the 53 published surfaces of PHerc. 0172 in 37 s in a virtual machine with 4 GB of memory, with tables byte for byte those of the single run, and `cluster/` splits the same work over a Slurm array.
+## Start here
 
-**One test missed, and it shaped the next ones.** One registration carries my own signature, and it asked whether high curl marks weaker rows in the ink prediction. It missed, with effect -0.014 against a pass mark of -0.08, p 0.40. The test would have caught a moderate effect about three times in four, so a large effect is unlikely on this scroll and a small one is open. The training-mask test of "Where this goes next" is designed on that.
+| You want | Go to |
+|---|---|
+| the paper: every method, figure and limit | [preprint, PDF](docs/seamview_preprint.pdf) |
+| to install it, and try it with no download | [Quick start](#quick-start) |
+| which tool to use, and when not to | [When to use each tool, and when not](#when-to-use-each-tool-and-when-not) |
+| `flat` beside SLIM, and the lens beside a stretch map | [Side by side with existing measures](#side-by-side-with-existing-measures); winding by winding in [PHerc. 0139](examples/PHerc0139/flat/beside_slim.csv) and [PHerc. 0172](examples/PHerc0172/flat/beside_slim.csv) |
+| what already existed, and what this adds | [docs/PRIOR_WORK.md](docs/PRIOR_WORK.md) |
+| the formats read, and every file and column written | [docs/OUTPUTS.md](docs/OUTPUTS.md) |
+| many scrolls at once, on a laptop or a Slurm cluster | [docs/METHODS.md](docs/METHODS.md), [cluster/](cluster/README.md) |
+| real outputs, with the commands that made them | [examples/](examples/README.md): [PHerc. 0139](examples/PHerc0139/README.md), [PHerc. 0172](examples/PHerc0172/README.md) |
+| the roll in three dimensions | [picture](docs/fig_flat_roll.jpg); [interactive page](examples/PHerc0139/unroll.html), one file to download and open in a browser, written by `run` from the template in [page/](page) |
+| what was fixed in advance, what passed and what missed | [docs/REGISTRATIONS.md](docs/REGISTRATIONS.md), [What was fixed in advance](#what-was-fixed-in-advance) |
+| to compute a result again | [one command for each headline number](docs/METHODS.md#one-command-for-each-headline-number); [registrations/](registrations/README.md) for the registered ones |
+| the limits | [Limitations](#limitations) |
+| what each file and folder is | [What is in each folder](#what-is-in-each-folder), [docs/](docs/README.md) |
+| licence, data credit, citation and contact | [Data, licence and how to cite](#data-licence-and-how-to-cite) |
 
-| Question | Result | What it enables | Kind of test, and its limit |
+| Tool | What it does | Result | Code |
 |---|---|---|---|
-| Does the row pattern of the ink prediction carry across the joins? | **yes**, at the registered mark | a check of a join before text is read across it, and a way to set the height at which two windings meet | registered, never signed; uneven from seam to seam |
-| Does the row calibration hold on windings it was not made from? | **yes** | a screen for row structure with a stated false-alarm rate | registered; the signature file records that I had not said I had read it; maps turned sideways, not blank papyrus |
-| Does the curl map repeat on the next winding? | **yes, on two scrolls** | a map of where a surface is not a bent sheet, with a look-first list in scan coordinates | exploratory on PHerc. 0139, marks fixed in advance on PHerc. 0172; how the published windings were made is not documented, so the repetition may be expected by construction; one kind of smooth noise could make a map 0.87 of this size, and is above the signal there (1.04) on the second scroll; stretch repeats better |
-| Does a high r settle which winding follows which? | **no**: the nearest wrong neighbours score 0.17 and 0.16, the true joins 0.27 and 0.28 on the same seams | it tells a user to pair `run` with a check of winding order | exploratory |
-| Does high curl mark weaker rows in the ink prediction? | **not shown: a miss** | it fixed the design of the training-mask test | registered, signed by me |
-| Is the traced face higher where the prediction is high? | no | | development only |
+| `flat` | relaxes the grid of a surface and writes the surface again | [(g)](#g-flat-takes-strain-out-of-a-grid-and-writes-the-surface-again-not-registered) | [flat.py](flat.py) |
+| `run` | lays windings edge to edge and tests the rows at each join | [(a)](#a-rows-carry-across-the-joins-registered-pass) | [seamview.py](seamview.py) |
+| `lens` | maps where a traced mesh cannot be a bent sheet, with scan coordinates | [(b)](#b-the-curl-map-repeats-on-the-next-winding-and-between-traces-exploratory), [(f)](#f-the-curl-map-repeats-on-a-second-scroll-pherc-0172-marks-fixed-in-advance) | [curlset.py](curlset.py) |
+| `rowcal` | gives each patch a p-value for "rows in this map" | [(d)](#d-the-row-calibration-holds-its-nominal-rates-on-held-out-windings-registered-pass) | [rowcal.py](rowcal.py) |
+| off-face control | asks whose rows an ink reader prints | [(h)](#h-the-rows-of-an-ink-reader-follow-its-input-and-are-accounted-for-by-the-traced-faces-registered-pass) | [folder](registrations/2026-12-28-off-face/README.md) |
+| `batch` | runs the commands over many scrolls from one manifest | [Many scrolls at once](#many-scrolls-at-once) | [batch.py](batch.py) |
 
-![The seam measure of PHerc. 0139: r at each of 34 seams beside its shifted control](docs/fig_seams.png)
+## What it shows, each result beside its control
 
-*PHerc. 0139: the correlation of the row profiles of the organisers' published ink prediction across each seam between consecutive published windings, from the outer end to the inner end, beside the mean and 95 % point of the same seam with one side shifted. Blue: clears its own control alone (10). Rust: below the mean of its control (5). Grey dot: the seam across the untraced turn, not counted. Drawn by `analysis/seam_chart.py` from `examples/PHerc0139/seams.csv`. Ink prediction and surfaces: Vesuvius Challenge, CC BY-NC 4.0. Nothing in the picture is interpreted.*
+- **`flat` takes strain out of a grid.** At 0.75 mm the share of grid triangles strained by more than 4.9 % falls from 11.3 % to 4.3 % on PHerc. 0139 and from 15.8 % to 3.1 % on PHerc. 0172. The price is at node spacing, where the written grid has more strain on 40 of the 81 windings.
+- **Rows line up across the joins (`run`).** With the windings of PHerc. 0139 laid edge to edge from geometry alone, the rows of the ink prediction meet at the same height: mean r 0.276 over 33 true joins against -0.008 with one side slid, under a rule hashed before the run. The next winding along also scores (0.17 and 0.16 at the nearest wrong neighbours, 0.27 and 0.28 at the true joins on the same seams), so this tests the height of a join and does not settle the order of the windings.
+- **The curl lens maps where a traced mesh cannot be a bent sheet (`lens`).** It matches the analytic value to 0.014 degrees on a synthetic bump, and its map repeats on the next winding on two scrolls: r 0.665 and 0.641, against 0.008 and 0.036 when one map is shifted. The repetition may be expected by construction, because how the published windings were made is not documented.
+- **The row calibration keeps its false-alarm rates (`rowcal`).** On 20 windings it was not made from, with the maps turned sideways, nominal rates of 10 % and 1 % came out at 6.2 % and 0.7 %. The table has to be fitted for each ink model.
+- **The rows of an ink reader follow its input (the off-face control).** Turned input gave turned rows and slid strips gave slid rows: the share of patches flagged was 0.966 and 0.770 of that for the plain input. Moved half a sheet spacing off the traced face, the public reader Reader V3 printed rows that its output on traced faces accounts for in all but 0.8 per cent of patches. This is one reader on one scan.
+- **It scales.** `batch` ran the 53 published surfaces of PHerc. 0172 in 37 s in a virtual machine with 4 GB of memory, and as a Slurm array on a cluster: 53 surfaces, 0 failed.
+- **One registered test missed.** Higher curl does not mark weaker rows in the ink prediction: effect -0.014 against a pass mark of -0.08, p 0.40.
 
-**The tools that exist.** VC3D and the villa tools trace, flatten and render, and `flatboi` maps the stretch of a flattening. The spiral fitter (Henderson, arXiv 2512.04927) fits a whole scroll, reports a mean angular defect for a surface, and has scripts that render ink, measure line and column coherence, and find inconsistent windings. HerculeX (Adam Betka) is an open-source tracer. The organisers publish an ink prediction for each winding. Community tools audit single surfaces or winding order: layerslip, TIFXYZ Doctor, vc-segqa, windcheck, windaudit, ink-same-winding and others ([docs/PRIOR_WORK.md](docs/PRIOR_WORK.md)). seamview adds three commands to these: `run`, the seam check; `lens`, the curl lens, which maps by place the quantity that Henderson reports as one mean for a surface; and `rowcal`, the row calibration. `run` does not settle winding order.
-
-**Sources and credits.** The data are the Vesuvius Challenge's (CC BY-NC 4.0), and each tool above belongs to its authors: see "Data, licence and how to cite".
-
-**Two scrolls for the lens, one for everything else.** The curl lens covers PHerc. 0139 and PHerc. 0172; the seam check, the test of curl against ink, the row calibration and the face height rest on PHerc. 0139 alone. Neither is a Grand Prize scroll. To look without installing anything, download `examples/PHerc0139/unroll.html` (one file, 10 MB) and open it in a desktop browser.
-
-A user gets a table that says whether rows go on at the height the geometry gives, and a list of places to look at again. Nobody has yet compared those places with the CT, so I do not know how often they are worth the look.
+**What this makes possible.** On an unfamiliar scroll a team gets, in minutes and with no labels, four things to act on: a surface on a grid with less strain at 0.75 mm and above, a list with scan coordinates of the places where a mesh cannot be a bent sheet, a table of every seam saying whether the ink prediction lines up across it, and a p-value for row structure in every patch of a prediction. Whether those measurements predict where an ink model fails is the next experiment, and the one registered test of it so far missed. seamview measures and conditions what ink detection depends on. It does not itself detect ink or unwrap a scroll.
 
 ## Quick start
 
@@ -54,21 +63,23 @@ A user gets a table that says whether rows go on at the height the geometry give
     python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
     python tests/run_all.py
 
-Python 3.10 or later, no GPU. The tests need no scroll data and take one to two minutes (`TESTED.md`).
+Python 3.10 or later, no GPU. The tests need no scroll data and take one to three minutes (`TESTED.md`).
 
 ### A worked example, with no download
 
     python seamview.py synth demo
     python seamview.py run demo/config.json demo_out
     python seamview.py lens demo/config.json demo_lens
+    python seamview.py flat demo/config.json demo_flat
+    python seamview.py rowcal registrations/2026-12-27-curl-test/inputs/ink/w059.jpg --mm-per-px 0.0577 --invalid-at-or-below 6 --out demo_rows
+    echo '{"scrolls": [{"name": "demo", "meshes": ".", "voxel_um": 10, "config": "config.json"}]}' > demo/manifest.json
+    python seamview.py batch demo/manifest.json demo_batch --flat
 
-The opening line writes a small synthetic roll: six windings as tifxyz folders, an ink image for each, and a config. The second lays them edge to edge and writes `demo_out/seams.csv` and the offline page `demo_out/unroll.html`. The third writes `demo_lens/windings.csv` and `demo_lens/look_first.csv`.
-
-In `seams.csv` each join has one row. `r` is the correlation of the row profiles on the two sides of the join, `control_mean` is the same with one side slid up or down, and `percentile` and `p` place r among those slides. A join whose r is below its control is a place to look at and may be sound. On the synthetic roll every winding carries the same rows, so wrong neighbours score almost as high as true joins. The demo shows the mechanics and is no evidence.
+The whole block takes about a minute. It writes a small synthetic roll and runs every tool: open `demo_out/unroll.html` in a browser for the result of `run`. `rowcal` reads a real ink-prediction map shipped here, and the others read the synthetic roll. That roll is an unstretched sheet, so the look-first list of `lens` is empty and `flat` has almost no strain to take out. This shows the mechanics and is no evidence. `run` prints two NumPy warnings, "invalid value encountered in divide", which are harmless.
 
 ### The same on real data
 
-Put the public meshes of PHerc. 0139 where `examples/PHerc0139/README.md` says, then:
+Put the public meshes of PHerc. 0139 (62 MB) where [examples/PHerc0139/README.md](examples/PHerc0139/README.md) says, then:
 
     python seamview.py run configs/PHerc0139_58um.json out58/
 
@@ -79,43 +90,44 @@ This uses the reduced ink copies shipped here, so only the meshes are downloaded
 | seam table and page from the published ink images | `python seamview.py run configs/PHerc0139.json out/` |
 | curl lens tables and the look-first list | `python seamview.py lens configs/PHerc0139.json out/lens`, or `configs/PHerc0172_all.json`, or a folder of tifxyz meshes with `--voxel-um` |
 | row calibration of one ink-prediction map | `python seamview.py rowcal MAP.png --mm-per-px 0.0577 --invalid-at-or-below 6 --out result` |
-| lens, run and rowcal over many scrolls or volumes | `python seamview.py batch manifest.json out/` |
+| the grid of each surface relaxed, and the surface written again as a tifxyz | `python seamview.py flat configs/PHerc0139.json out/flat`, or a folder of tifxyz meshes with `--voxel-um` |
+| lens, run and rowcal over many scrolls or volumes | `python seamview.py batch manifest.json out/`; add `--flat` for `flat` on every surface |
 | the two registered results of 27 Dec, computed again | `python registrations/reproduce.py all` |
+| the off-face control, computed again from the reader's maps | `python registrations/reproduce.py offface` |
 | every number in this file and in `docs/` against its source | `python tests/check_numbers.py` |
 
-**Formats.** In: tifxyz surfaces (a folder or a JSON config) and greyscale ink-prediction images. Out: CSV and JSON tables, one offline HTML page, and the look-first list as a points file in VC3D's format. Not read: OME-Zarr volumes and triangular meshes. Files and columns are in [docs/OUTPUTS.md](docs/OUTPUTS.md); where to put the open data is in `examples/PHerc0139/README.md` and `examples/PHerc0172/README.md`.
-
-### Many scrolls at once: `batch`
+### Many scrolls at once
 
     python seamview.py batch manifest.json out/ --workers 4
 
-The manifest lists scrolls or scan volumes, as JSON or CSV:
+`batch` runs `lens` on every surface of every scroll in a manifest, `run` and `rowcal` where their inputs are named, and `flat` when `--flat` is given. It resumes where it stopped, splits into shards for a Slurm array ([cluster/](cluster/README.md)), lists failures without stopping, and refuses the Grand Prize scrolls unless told otherwise. On scroll data `lens` and `flat` have gone through it, and `run` and `rowcal` on synthetic rolls only. The manifest and the timings are in [docs/METHODS.md](docs/METHODS.md).
 
-    {"scrolls": [
-      {"name": "PHerc. 0172", "meshes": "DATA/PHerc0172/segments", "volume": "20241024131838", "voxel_um": 7.91},
-      {"name": "PHerc. 0139", "meshes": "DATA/segments", "voxel_um": 9.362,
-       "config": "PHerc0139_58um.json", "ink": "DATA/ink/*.png", "mm_per_px": 0.0577, "invalid_at_or_below": 6}
-    ]}
+## When to use each tool, and when not
 
-`meshes` is a folder, a glob or a set file; `volume` picks one scan volume where a segment is published on several; `config` gives the order of the windings and their ink images for `run`; `ink` gives maps for `rowcal`. `batch` runs `lens` on every surface, and `run` and `rowcal` where their inputs are named.
-
-- **Resumable.** Each unit of work (a surface, a scroll, a map) leaves a done file with a sha256 over its inputs, its parameters and the code. A second call skips what is finished.
-- **In shards.** `--shard I/N` works on every Nth unit, so an array of N jobs shares the work, and `--merge` gathers it. `cluster/` holds the Slurm array script, the merge job and the lines to paste ([cluster/README.md](cluster/README.md)).
-- **Failures do not stop it.** A unit that fails is listed in `failures.csv` with the last line of its own log, and the batch goes on.
-- **One merged table.** `summary_meshes.csv` has a row for each surface, `summary_scrolls.csv` a row for each scroll, `summary.json` both. Nothing in them depends on the day, the machine or how the work was split.
-- **A deny-list.** `batch` refuses the 13 Grand Prize scrolls named in `batch_denylist.sha256` unless `--allow-denied` is given, so that a run cannot produce results on them by accident.
-
-Run on 29 Dec 2026 on the 53 published surfaces of PHerc. 0172, two at a time, in a Linux virtual machine on my Mac (4 cores, 4 GB of memory): 37 s, 558 MB for the largest surface, and the four `lens` tables byte for byte those in `examples/PHerc0172/results/lens/`. Three shards and a merge gave the same summary tables as one call (`examples/PHerc0172/batch/`). Through `batch`, `run` and `rowcal` have been run on synthetic rolls (`tests/test_batch.py`) and not yet on scroll data. The Slurm scripts were checked for syntax and rehearsed with a stand-in for `sbatch`; they have not run on a cluster.
+| Tool | Use it when | Do not use it for |
+|---|---|---|
+| `flat` | you want a surface on a grid with less strain at 0.75 mm and above, as a tifxyz, in seconds (all 81 windings of two scrolls; median 4.2 s) | work below 0.75 mm (more strain at node spacing on 40 of 81); a surface whose whole area you need (a median 0.970 and 0.974 of the area is kept, lowest 0.837); a claim about what an ink model sees (nothing has been rendered on a written grid) |
+| `lens` | you want a list, with scan coordinates and as a VC3D points file, of the places where a mesh cannot be a bent sheet | finding a trace that slid onto the next sheet (it gives zero there; layerslip does that); ranking flattenings (a stretch map repeats better, 0.745 and 0.749 against 0.665 and 0.641) |
+| `run` | you have consecutive windings and an ink prediction and want to know, seam by seam, whether the rows meet at the height the geometry gives | deciding which winding follows which (the next seam along scores 0.17 and 0.16 against 0.27 and 0.28); a single seam (10 of 33 clear their own control, none after a Holm correction) |
+| `rowcal` | you want a p-value for row structure in each 20 mm patch of one model's map, with a false-alarm rate tested on turned maps (6.2 % at a nominal 10 %) | another ink model without fitting its table again (the frozen table gave 52.0 % and 21.1 % on a second reader); saying a patch holds ink |
 
 ## Before using an output
 
-- In `rowcal` a small p says "rows in this map". It does not say ink. Give `--invalid-at-or-below` whenever black pixels mean "no prediction", or patches at the edge can be flagged wrongly.
+- In `rowcal` a small p says "rows in this map" and does not say ink. Give `--invalid-at-or-below` whenever black pixels mean "no prediction", or patches at the edge can be flagged wrongly.
 - `lens` reports a malformed mesh and carries on (exit code 2). Where a segment is published in several versions, as for PHerc. 0172, give it a set file, or each surface is counted several times.
 - **`lens` draws the mean over all loops of a size round a place. The registered curl test of section (c) used a square-level summary, and the page colours by a single square loop; the three differ.**
 
-## Side by side with an existing measure
+## Side by side with existing measures
 
-The one side-by-side that the numbers here allow sets the curl lens beside a stretch map, on the same meshes and the same question: does the map of one winding repeat on the next? The stretch map is seamview's own: the size of the two log principal stretches of each triangle against the flat grid, averaged over the same box of nodes as the loop. The principal stretches are defined as in `flatboi`'s `triangle_stretch` (villa), but this is not `flatboi`'s L2 figure, and `flatboi` itself was not run.
+| `flat` beside SLIM, same grid, same triangles: the nodes `flat` moves, not the written file | |
+|---|---|
+| symmetric Dirichlet energy above its minimum of 4, `flat` over SLIM after 200 iterations | 0.987 to 1.021 on 14 windings |
+| time of `flat` on the five windings timed | 0.4 to 2.1 s |
+| SLIM within 1 % of its own value at 200 iterations | after 4 and 5 iterations (0.3 and 0.6 s) on two windings, after 30 and 100 (6.5 and 9.3 s) on two, and not by 200 (14 s) on one |
+
+**`flat` is level with SLIM in energy, level in time on windings that start close to isometric, and roughly 3 to 9 times quicker on those that start far from it (five windings timed).**
+
+The stretch map is seamview's own, built on the definitions of `flatboi`, which itself was not run.
 
 | Repetition on the next winding, mean r (the same with one map shifted) | PHerc. 0139, 33 pairs | PHerc. 0172, 42 pairs |
 |---|---:|---:|
@@ -123,17 +135,23 @@ The one side-by-side that the numbers here allow sets the curl lens beside a str
 | curl lens, mean of 3 mm loops | 0.665 (0.008) | 0.641 (0.036) |
 | curl, one square 3 mm loop | 0.370 | 0.317 |
 
-**Stretch repeats better than curl on both scrolls.** The lens is therefore no better as a flattening measure, and whoever already inspects every place of high stretch will miss few places of high turn. In no comparison here does seamview do better than an existing tool at that tool's task.
+**Stretch repeats better than curl on both scrolls**, so the lens is no better as a flattening measure.
+
+**Beside what the community already uses.** *Flattening:* `flatboi` and `slim_uv` flatten a mesh with SLIM. `flat` lowers an energy equal to SLIM's to second order on every fourth or fifth node and writes a tifxyz; on the nodes it moves it ends at SLIM's energy (0.987 to 1.021 on 14 windings) and it is roughly 3 to 9 times quicker on windings that start far from isometric. It is a quick relaxation at 0.75 mm, and it does not replace `flatboi` below that spacing; `flatboi` itself was not run. *Surface quality:* VC3D and `flatboi` map L2 and Linf stretch, TIFXYZ Doctor audits one surface, Henderson reports the mean angle defect of a surface, and layerslip finds sheet switches. `lens` draws that same angle defect by place and loop size with scan coordinates. Stretch repeats on the next winding better than curl, and `lens` does not find sheet switches. *Ink:* `get_ink_metrics.py` measures line and column coherence of a render, and ink readers such as Reader V3 print the maps. `run` and `rowcal` add a shifted control at every seam and a false-alarm rate tested on turned maps. They measure rows in a model's output and do not detect ink. Each tool is described in [docs/PRIOR_WORK.md](docs/PRIOR_WORK.md).
 
 ## Results
 
-"Registered" means that the rule was written down and hashed before the scored values were computed. The texts of the three registrations and their signature files are not included in this repository; the SHA-256 of each is in `registrations/HASHES.sha256`, so that a text shown later can be checked against it. The registered code, inputs and result tables are included, and `python registrations/reproduce.py all` checks them against their hashes and computes the two results of 27 Dec again. "What was fixed in advance" says how each registration was signed. No third party stamped the hashes and times, so the order of events rests on my account.
+"Registered" means that the rule was written down and hashed before the scored values were computed. The registration texts are not in this repository. Their SHA-256 values are, with the registered code, inputs and results, and `python registrations/reproduce.py all` and `python registrations/reproduce.py offface` compute the registered results again. No third party stamped the hashes and times, so the order of events rests on my account.
 
-Sections (a) to (e) are PHerc. 0139 alone. Other work on these two scrolls from the same weeks is left out: exploratory analyses, and six tests with a pass mark written down in advance, of which four missed and two passed. They ask other questions, and no result of them is used here, except one that "Where this goes next" names because it bears on the next test.
+The curl lens and `flat` cover PHerc. 0139 and PHerc. 0172, and the other results, sections (a) to (e) and (h), rest on PHerc. 0139 alone. Neither is a Grand Prize scroll. Other work is left out: exploratory analyses, six tests with a pass mark written down in advance, of which four missed and two passed, and one test on another scroll that is void. Twelve tests had a pass mark fixed beforehand and were run between 25 and 30 December 2026: six passed, five missed and one is void. Detail is in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md) and [docs/REGISTRATIONS.md](docs/REGISTRATIONS.md).
 
-### (a) Join continuity: registered, pass
+### (a) Rows carry across the joins: registered, pass
 
-Question: when consecutive windings are laid edge to edge by geometry, does the row pattern of the ink prediction on one side of a seam carry on at the same height on the other side? Strips 15 mm wide on either side, 1 mm left out at the seam, no papyrus used twice; the height comes from the surfaces and never from the ink. The rule was hashed before the run and never signed.
+When consecutive windings are laid edge to edge by geometry, the row pattern of the ink prediction on one side of a seam carries on at the same height on the other. The height comes from the surfaces and never from the ink. The rule was hashed before the run, and I did not sign it.
+
+![The seam measure of PHerc. 0139: r at each of 34 seams beside its shifted control](docs/fig_seams.png)
+
+*The row pattern of the ink prediction carries across most joins of PHerc. 0139: r at each seam between consecutive windings, beside the mean and 95 % point of the same seam with one side shifted. Ink prediction and surfaces: Vesuvius Challenge, CC BY-NC 4.0.*
 
 | 2.399 um ink model, 15 mm strips | mean r |
 |---|---:|
@@ -145,33 +163,25 @@ Question: when consecutive windings are laid edge to edge by geometry, does the 
 
 Joint p 0.0001, the smallest that 10,000 draws can give. Mean percentile 0.787 against a pass mark of 0.75; resampling the 33 seams gives 0.71 to 0.86. **Verdict by the registered rule: rows continue, narrowly.**
 
-- **The measure does not settle which winding follows which.** Against the nearest wrong neighbours the true join is higher in 22 and 21 of 31 pairs, by 0.093 (-0.016 to 0.208) and 0.121 (0.003 to 0.228) in the mean. A high r does not confirm a join.
-- Others found that w042 repeats the sheet of w041, that w046 repeats w045 and that a turn is untraced beside them (villa issues 1547, 3060 and 3076; layerslip; vc-segqa), and layerslip published corrected windings w040 to w049 on 25 Dec 2026. This entry uses the windings as released, so the seams from w050\|w049 to w040\|w039 lie on surfaces since corrected.
-- 10 of 33 seams clear their own control alone (p < 0.05); none of them survives a Holm correction over the 33; 5 fall below the mean of their control (w050|w049, w049|w048, w041|w040, w027|w026, w026|w025). The seam across the untraced turn is not counted (r -0.39).
-- A registered secondary on a second ink model sits at its pass mark ([docs/REGISTRATIONS.md](docs/REGISTRATIONS.md)).
+### (b) The curl map repeats on the next winding and between traces: exploratory
 
-### (b) The curl lens: geometry facts with their controls (exploratory, not registered)
-
-Carry an arrow round a small loop on a surface without twisting it. On a sheet that was only bent it comes back unchanged; the lens measures by how much it does not. **This is the Gaussian curvature integrated over the loop (Gauss-Bonnet), an existing quantity**, and the mean angle defect of a whole mesh is already used as a quality figure for scroll surfaces (Henderson, arXiv 2512.04927). Unlike stretch, it belongs to the traced surface and to no one flattening of it. `lens` draws it by place and loop size and lists the largest places with scan coordinates.
-
-I came to it by way of holonomy. My script `holonomy.py`, committed on 14 October 2026, carried a direction round loops on a traced surface, with an error: it summed angles over four grid neighbours, which is not the turn of any loop. The present code sums the six triangles round a node. Nothing in this section was fixed in advance, and the mean of loops, the 10 degree threshold and the controls were all open to choice.
+Carry an arrow round a small loop on a surface without twisting it. On a sheet that was only bent it comes back unchanged, and the lens measures the angle by which it does not. That angle is the turn, the Gaussian curvature integrated over the loop, and unlike stretch it belongs to the traced surface and to no one flattening of it. Nothing in this section was fixed in advance.
 
 | PHerc. 0139, the 37 numbered windings, 4,389,778 nodes | |
 |---|---:|
 | **control 1, the neighbouring sheet:** map against the map of the next sheet out, 33 pairs | r **0.665** (lowest pair 0.29) |
 | the same with one map shifted by 40 or 60 nodes | r 0.008 |
 | **control 2, two published traces of one sheet** (w041 and w042, within 0.04 mm), one pair | r 0.767 (shifted 0.022) |
+| the same for the other duplicate pair, w045 and w046 | r 0.976 (shifted 0.003) |
 | **control 3, a second trace, not independent:** a trace I produced by running HerculeX on the same scan; the trace is not published; against the published windings, 84 pairings | r 0.713 (shifted 0.034); stretch r 0.200; lowest pairing 0.03 |
 
-- **How the published windings were made is not documented in the files, and it decides what the repetition means.** Two facts point different ways. The names (`wNNN`) are those that the organisers' spiral-fitting tutorial gives the outputs of one smooth fit of a whole scroll. But the folders are dated one by one, and those of PHerc. 0172 end in `_flatboi`, the name of the organisers' flattening program. Neither settles it ([docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md)). **If the windings are slices of one smooth fitted model, or were resampled by a flattening step, then a curl map that repeats on the next winding is partly or wholly expected by construction, and says little about the papyrus or about tracing faults.** This bears on controls 1 and 2 and on all of section (f).
-- **Control 3 is not evidence of independence.** HerculeX was written by Adam Betka (github.com/adambetka2/HerculeX, MIT licence). I ran it as published, at commit 55c91f0, with no training and no code changes. I supplied the scroll's centre line, mapped from the organisers' published one, and set the winding direction. I ran it on part of PHerc. 0139, which is one of its development scrolls. The tests I ran on its output are my own. HerculeX's benchmark folder holds cropped copies of the published windings. The two traces therefore share a scan, a centre line and a development history. So 0.713 may overstate what two independent tracers would share. Nobody else can check it. All three controls also rest on one scan.
-- **Noise is not excluded.** On an exactly bent synthetic sheet, smooth noise shared over two nodes makes a map 0.87 of this size.
-- Stretch repeats on the neighbouring sheet better than the turn does (0.745 against 0.665). One square loop repeats on the next sheet at 0.370 only, and the mean of loops was chosen for that reason after the numbers were seen; section (f) has it on a scroll that had no part in the choice.
-- Blind spot: a trace that slides evenly onto the next sheet is still a bent flat sheet and gives zero. The lens does not find wrong-sheet errors. The distribution of the turn and the folds are in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
+- **How the published windings were made is not documented, and it decides what the repetition means.** If the windings are slices of one smooth fitted model, or were resampled by a flattening step, a curl map that repeats on the next winding is partly or wholly expected by construction, and says little about the papyrus or about tracing faults.
+- The second trace of control 3 shares a scan, a centre line and a development history with the published one, so it is no evidence of independence. A trace that slides evenly onto the next sheet gives zero, so the lens does not find wrong-sheet errors.
+- Papyrus, trace and smooth node noise are not told apart: noise shared over two nodes makes a map of the same size (0.87 and 1.04 of the signal).
 
-### (c) Curl against ink: registered, MISS
+### (c) Higher curl does not mark weaker rows: registered, MISS
 
-Question: where the traced surface has more curl, is the row pattern of the ink prediction weaker, beyond what position on the roll explains? 20 held-out windings, squares of 10 mm, scored once on 27 Dec 2026. The registration fixed the measure, the control and the pass marks. I signed it before the scoring, and the signature file was saved one second before the scoring began.
+Where the traced surface has more curl, the row pattern of the ink prediction is not measurably weaker beyond what position on the roll explains. This is the one registration that I signed, and I signed it before the scoring.
 
 | | |
 |---|---:|
@@ -184,12 +194,10 @@ Question: where the traced surface has more curl, is the row pattern of the ink 
 **Verdict by the registered rule: MISS.** Neither registered secondary supports an effect or could have changed the verdict, and the optional blind rating (S3) was not done ([docs/REGISTRATIONS.md](docs/REGISTRATIONS.md)).
 
 - **Not shown.** In simulation (60 runs for each size) the test passed 72 % of the time for a partial correlation of -0.15 and 87 % for -0.20, so a real effect of that size would have been missed about one time in four and one in eight. It passed 40 % of the time for -0.10: an effect that small is not excluded.
-- Seen before the registration: the curl maps, the seam table and the ink pictures of every winding. The tested combination was the strongest of 18 tried on 15 development windings (there T -0.070, p 0.024, which as the best of 18 is not evidence).
-- The test used 58 um copies of the ink prediction and the mean size of single 3.0 mm loops over the square.
 
-### (d) Row calibration: registered, PASS on turned maps
+### (d) The row calibration holds its nominal rates on held-out windings: registered, PASS
 
-Question: `rowcal` holds a frozen table of how row-like a patch of this ink prediction looks when the map is turned sideways, made from 15 development windings. Does the table give its nominal rates on the turned maps of 20 windings it had not seen? The registration was signed on my behalf, at my instruction, and its signature file records that I had not said I had read it.
+`rowcal` holds a frozen table of how row-like a patch of this ink prediction looks when the map is turned sideways, made from 15 development windings. A nominal rate is the false-alarm rate that the table promises. On the turned maps of the held-out windings the table kept those rates. The rule and its pass marks were registered before the scoring.
 
 | 20 held-out windings, 20 x 20 mm patches | nominal 10 % | nominal 1 % | nominal 0.1 % |
 |---|---:|---:|---:|
@@ -200,15 +208,13 @@ Question: `rowcal` holds a frozen table of how row-like a patch of this ink pred
 
 **Verdict by the registered rule: PASS.**
 
-- **This calibrates rows in a model's output against the same output turned sideways. It says nothing about ink, and no blank-surface control has been run.** "False alarm" here means "on a turned map" and nothing else. One scroll, one ink model, 58 um copies.
-- The 20 windings were not untouched: aggregate rates of other row detectors on their turned maps had been read before this was registered (section 6 of the registration). No value of this statistic had been computed on them.
-- A prediction of the registration that failed, and two weaknesses of the statistic, are in [docs/REGISTRATIONS.md](docs/REGISTRATIONS.md).
+- **This calibrates rows in a model's output against the same output turned sideways. It says nothing about ink, and no result on a surface without writing is reported here.** Turning a map also turns the fibres, so a horizontal fibre texture that a model prints would count as rows. "False alarm" here means "on a turned map" and nothing else. One scroll, one ink model, 58 um copies.
 
-### (e) Face height: development only, negative
+### (e) The traced face is not higher where the prediction is high: development only
 
 On the development windings the traced face is not measurably higher where the ink prediction is high: the step is below its threshold, and the opposite face moves as much, which a film on one face cannot do. Nothing held out was scored. Figures: [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
 
-### (f) The curl lens on a second scroll, PHerc. 0172: marks fixed in advance, not registered
+### (f) The curl map repeats on a second scroll, PHerc. 0172: marks fixed in advance
 
 Question: does the curl map of a winding repeat on the next one here too? The Vesuvius Challenge publishes 44 consecutively numbered windings (w052 to w095) and nine unnumbered pieces. The meshes, the rule for neighbours and three marks were written down and hashed before the meshes were opened (the plan is not included in this repository; its SHA-256 is in `examples/PHerc0172/PLAN.sha256`). **The marks were set and the check was run by the same hand. This is not a registration, and I did not sign it.** One winding, w087, had been seen before the plan, by the lens and by the row calibration on half of its ink map. Geometry only: no ink was compared.
 
@@ -221,55 +227,111 @@ Question: does the curl map of a winding repeat on the next one here too? The Ve
 | the sixth kind, noise shared over two nodes | none | **1.04, above the signal** | 0.87 |
 | meshes that went through, code unchanged | all | 53 of 53 | 37 of 37 |
 
-**All three marks are met, on one scroll and one scan volume. They show that the map repeats; they do not show why.**
+**All three marks are met, on one scroll and one scan volume. They show that the map repeats and do not show why.**
 
 - **The same team made these traces from the same scan, and how is not documented (section (b)). They may be slices of one fitted model, or neighbours may have guided one another; either way the repetition would be expected by construction and would say little about the papyrus or about tracing faults.** Noise of the sixth kind, about 13 voxels, could make a map of this size by itself.
-- Stretch repeats better than curl again (side-by-side table above).
-- The marks were not hard: half of the PHerc. 0139 value. Pairs share windings, so no p value is given. Three counted pairs are below 0.33 on their own.
-- The windings do not meet edge to edge, so this scroll has no seam measure and no unrolling page. The pair that the plan left out and the two ways of averaging the control are in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
+
+### (g) `flat` takes strain out of a grid and writes the surface again: not registered
+
+A tifxyz grid is a flattening: each node has a place in the flat grid and a place in the scan, and strain is the stretch between the two. `flat` moves every fourth or fifth node (0.75 mm) in the plane until the strain stops falling, and writes the same surface again as a tifxyz on the relaxed grid, the written grid. It takes seconds a surface, and `batch --flat` does a scroll unattended.
+
+![flat: the strain it takes out of one winding, with the grid lines as it moved them, and the strain of the grid before and after](docs/fig_flat_lead.png)
+
+| Strain rms, median over windings: published grid to written grid (windings on which the written grid is lower) | PHerc. 0139 | PHerc. 0172 |
+|---|---:|---:|
+| every node (0.19 and 0.16 mm) | 2.48 % to 2.68 % (9 of 37) | 2.73 % to 2.52 % (32 of 44) |
+| every second node (0.37 and 0.32 mm) | 2.64 % to 2.48 % (37 of 37) | 2.74 % to 2.33 % (36 of 44) |
+| every fourth or fifth node (0.75 and 0.79 mm), the spacing that is fitted | 3.21 % to 2.48 % (37 of 37) | 3.16 % to 2.12 % (44 of 44) |
+| every eighth or tenth node (1.50 and 1.58 mm) | 4.40 % to 3.54 % (37 of 37) | 4.24 % to 3.12 % (44 of 44) |
+
+**Use the written grid for work at 0.75 mm and above, and not below.** At 0.75 mm and at 1.5 mm it has less strain than the published grid on all 81 windings. At node spacing it has more on 40 of the 81.
+
+**Why 0.75 mm.** The rows of the ink prediction on PHerc. 0139 repeat every 5.01 mm on the development windings, so strain at 0.75 mm and above is strain at the scale of the rows, and strain at node spacing (0.19 and 0.16 mm) is at the scale of the roughness of a trace. `flat` fits at 0.75 mm and so takes out the strain at the scale of the rows at some cost at node spacing: on PHerc. 0139 the strain rms at node spacing rises from 2.48 % to 2.68 %, and at 0.75 mm it falls from 3.21 % to 2.48 %. Against sheets with roughness smoothed over two nodes, 7 of 37 and 26 of 44 windings shed more than such a sheet would, and those are mostly the windings with the largest published strain; on the other 48 the gain is what a regular grid on a sheet with that relief sheds.
+
+- All 18,336,271 written nodes lie within 0.00057 voxels of the input surface, and `flat` refuses to write a grid with a triangle turned over.
+- Nothing has been rendered on a written grid, `flatboi` itself was not run, and no rule here was signed. The nulls, the SLIM timings and what is left unwritten are in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
+
+### (h) The rows of an ink reader follow its input and are accounted for by the traced faces: registered, PASS
+
+Before the rows of an ink reader are used as a screen, this control asks whether they belong to the papyrus the reader was shown or to the reader. It moves the reader off the traced face (arm H, half the spacing to the next traced sheet outward; arm O, the outward face read the other way up), turns its input (arm R) and slides strips of its input (arm X), and it counts the rows that the reader's output on traced faces does not account for. The reader is Reader V3 by Domenico Russo (`reader-v3`, MIT licence), run with the Vesuvius Challenge team's inference code.
+
+![The off-face control: the reader's output for five inputs on one winding, the share of patches flagged on every held-out winding by arm, and each line of the rule against its mark](docs/fig_offface.png)
+
+*The rows that Reader V3 prints follow its input and are accounted for by the traced faces in its window: (a) its output on one winding for each arm, with flagged patches outlined in blue; (b) the share of patches flagged on every held-out winding; (c, d) each line of the rule, its mark as a bar. Registered: sha256 `59de61a0`. A flagged patch says "rows in this output" and does not say ink. Surfaces and scan: Vesuvius Challenge, CC BY-NC 4.0.*
+
+| Line of the registered rule | Mark | Result |
+|---|---|---:|
+| Gate 1, sight: share of W patches flagged | at least 0.50 | **0.613** (87 of 142) |
+| Gate 2, calibration: turned W over the nominal 10 % threshold | 5 to 16 % | **5.6 %** (8 of 142) |
+| Gate 2, calibration: turned W over the nominal 1 % threshold | at most 3 % | **1.4 %** (2 of 142) |
+| Rotation: share flagged on R over share flagged on W | at least 0.6 | **0.966** |
+| Rotation: turned R less turned W | at most 0.03 | -0.007 |
+| Strips: share flagged on X less share flagged on X' | at most 0.05 | 0.021 |
+| Strips: share flagged on Xb over share flagged on W | at least 0.6 | **0.770** |
+| Gate 3, attribution: row amplitude that slid candidates remove, H and O | at most 0.40 | 0.048 and 0.051 |
+| U of arm H: unexplained over scored | at most 0.03 | **0.008** (1 of 124; 46 flagged) |
+| U of arm O: unexplained over scored | at most 0.03 | 0.008 (1 of 130; 2 flagged) |
+
+**Verdict by the registered rule: PASS.** On 20 held-out windings of PHerc. 0139, rows printed by reader-v3 half a spacing off the traced face and on the outward face were accounted for by the output on traced faces in all but 0.8 per cent of patches; turned input gave turned rows; slid strips gave slid rows. Depth class: depth-tolerant, so that half a spacing off the reader still prints this sheet's face.
+
+- **Arm H carries the result.** Of its 124 scored patches 46 are flagged and one is unexplained, and the true candidates remove 0.727 of the row amplitude where the slid ones remove 0.048. Arm O is nearly empty: read the other way up, the reader prints rows on 2 of 142 patches, so its U line had almost nothing to attribute.
+
+- **Limits.** In arm H the window still holds the winding's own face at 85 % of nodes and the next traced face at 53 %. The arms are off the traced face and none is a surface free of writing, so the control measures attribution and depth tolerance and gives no false-alarm rate on papyrus without writing. Gate 2 passed by one patch, after the frozen table failed for this reader and was fitted again by rule. This is one reader on one scan, not the model behind the organisers' published maps, and a pass does not say that any patch carries ink.
+- **How it was fixed.** The rule and its pass marks were registered on 30 Dec 2026 at 04:51 UTC, with sha256 `59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb`, before any output of the reader on the held-out windings existed. The registration is hashed and not signed, and the scorer ran once. The scorer checks for a record file carrying that hash before it runs; the record does not say that I had read the text, and it is not in this repository. The text is not here either: its sha256 is published, and the scorer, the reader's maps and the result are in [registrations/2026-12-28-off-face/](registrations/2026-12-28-off-face/README.md), whose README defines the arms and gives the remaining limits.
 
 ## What was fixed in advance
 
-Four results had rules fixed before scoring: three registrations, and the marks for the second scroll. (a) was hashed and never signed. (c) carries my signature, saved before the run. (d) was signed on my behalf, at my instruction, and its signature file says: "She has not said that she read REGISTRATION_rowcal.md." (f) is a hashed plan, not a registration, and is unsigned. The hashes and the full signature texts are in [docs/REGISTRATIONS.md](docs/REGISTRATIONS.md).
-
-The lens (b), its controls and the nearest-wrong-neighbour check were not fixed in advance. **The held-out windings were not untouched** (sections (c) and (d)). Nobody outside this project has checked any of this.
+Five results had rules fixed before scoring: four registrations, and the marks for the second scroll. I signed one registration before its run, (c). The other three were registered and hashed in advance, and I did not sign them: (a), (d) and (h). Their records do not show that I had read the texts before the runs. The signature file of (d) is quoted in [docs/REGISTRATIONS.md](docs/REGISTRATIONS.md). (f) is a hashed plan and not a registration. The lens (b), its controls and `flat` were not fixed in advance. The held-out windings were not untouched, because other analyses had looked at them before. Nobody outside this project has checked any of this.
 
 ## Limitations
 
-- **One scan volume of each scroll**; two scrolls for the lens, one for everything else.
-- **How the published windings were made is not documented** (section (b)). If they come from one fitted model or a resampling step, the repetition of the curl map on both scrolls is expected by construction.
-- **Noise floor.** Smooth noise shared over two nodes reaches 0.87 of the curl signal on PHerc. 0139 and 1.04 on PHerc. 0172.
-- **Turned maps only** for the row calibration, and no blank-surface control.
-- No single join is shown to be right (section (a)). Three joins rest on little surface contact (32, 78 and 390 matched nodes). Offsets are translations only.
-- A wandering trace and a deformed sheet give the same curl map, and nothing here ties it to tracing faults or to ink.
-- **Coarse ink copies.** (c), (d) and the page use the organisers' prediction reduced to 58 um a pixel. (a) used the published images, which are themselves reduced 8 times.
-- **Not checkable by others:** the second trace of control 3; the code and CT cut-outs of (e).
-- No comparison with another tool on the same task, no independent implementation, and no outside user.
-- seamview measures and audits. It does not itself unwrap a scroll or detect ink.
-- What was not run again for this release, and the limits of the page, are in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
+- **One scan volume of each scroll**; two scrolls for the lens and `flat`, one for everything else.
+- **How the published windings were made is not documented.** If they come from one fitted model or a resampling step, the repetition of the curl map on both scrolls is expected by construction.
+- **Turned maps and one reader.** The row calibration is tested on turned maps and the off-face control on one reader, and neither gives a false-alarm rate on papyrus without writing.
+- No listed place of high curl and no low seam has been compared with the CT, and no single join is shown to be right. A wandering trace and a deformed sheet give the same curl map, and nothing here ties it to tracing faults or to ink.
+- **Coarse ink copies.** (c), (d) and the page use the organisers' prediction reduced to 58 um a pixel.
+- No outside user, and apart from SLIM beside `flat` no comparison with another tool on the same task.
 
 **Not claimed:** that anything in the data is interpreted, that rows in a model's output are ink, that any join or the order of the windings is confirmed, that the repetition of the curl map shows a property of the papyrus, or anything about a scroll other than these two. The full list is in [docs/RESULTS_DETAIL.md](docs/RESULTS_DETAIL.md).
 
 ## Where this goes next
 
-seamview is built to become a gate in front of ink models: a way to say, for any segment of any scroll, whether its surface and its ink prediction are fit to train on or to be read from. Five tests would establish that, and each has a result that would end its line of work.
+seamview is meant to stand in front of ink models and give a measured answer, for any segment of any scroll, to whether its surface and its ink prediction are fit to train on or to be read from. Five steps lead there.
 
-1. **The blank-surface control for `rowcal`.** The pipeline is written and waits for cluster time; its rule will be fixed and hashed before it runs. A pass would let `rowcal` screen unread material with a false-alarm rate measured on papyrus without writing. If the ink model prints rows off the written face as often as on it, `rowcal` cannot tell the two apart, and that use ends. An earlier pair of row detectors of mine, with thresholds and no pass mark, flagged neither the inked nor the blank side on PHerc. 0172; its files are not in this repository.
-2. **A blind run** on a scroll that had no part in development, with marks fixed beforehand. `batch` and `cluster/` exist for this. A pass would make the calibration a property of the method; a miss would confine it to PHerc. 0139.
-3. **Curl as a training mask.** Retrain or fine-tune an ink model with and without the patches of high curl, and compare on labelled data held out. The registered test missed with 72 % power at a partial correlation of -0.15, so this is the test that can still show a small effect. No gain would end curl as a mask.
-4. **Asking the team how the published windings were made.** The answer decides whether the repetition of the curl map says anything about the papyrus.
-5. **The cross-resolution comparison:** the test of curl against ink and the row calibration again on the ink prediction as published, since sections (c) and (d) used copies reduced to 58 um a pixel. It would show whether those results depend on the reduction.
+1. **A blind run** on a scroll that had no part in development, with the marks and the way the table is fitted fixed beforehand. A pass would make the calibration a property of the method, and a miss would confine it to PHerc. 0139.
+2. **A false-alarm rate on a surface known to carry no writing,** which the traced windings of PHerc. 0139 do not offer.
+3. **Curl as a training mask.** Retrain an ink model with and without the patches of high curl and compare on labelled data held out. The registered miss makes a large gain unlikely and leaves a small one open.
+4. **Asking the team how the published windings were made,** which decides whether the repetition of the curl map says anything about the papyrus.
+5. **The cross-resolution comparison:** sections (c) and (d) again on the ink prediction as published.
+
+## What is in each folder
+
+| Path | What it holds |
+|---|---|
+| `seamview.py`, `flat.py`, `curlset.py`, `rowcal.py`, `batch.py` | the tools; every one is called through `python seamview.py COMMAND` (`curlset.py` is `lens`) |
+| [docs/](docs/README.md) | the preprint, the figures and the reference pages |
+| [examples/](examples/README.md) | real outputs for two scrolls, with the interactive page of the roll and the tables of `flat` beside SLIM |
+| [configs/](configs) | the winding lists that the commands read |
+| [cluster/](cluster/README.md) | the Slurm scripts |
+| [registrations/](registrations/README.md) | code, inputs and results of the registered tests, and `reproduce.py` |
+| [tests/](tests), [TESTED.md](TESTED.md) | the tests, and the machines they ran on |
+| [analysis/](analysis) | scripts for the controls and charts quoted in `docs/` |
+| [development_only/](development_only/face_height/README.md) | the tables of one negative result, section (e) |
+| [page/](page) | the template and libraries of the interactive page that `run` writes |
+| [NUMBERS.md](NUMBERS.md) | every number in this file and in `docs/`, with the file it comes from |
+| [CHANGES.md](CHANGES.md) | the change log |
+| [LICENSE](LICENSE), [LICENSE-DATA.md](LICENSE-DATA.md), [CITATION.cff](CITATION.cff) | the licence of the code, the licence of the derived data, and how to cite |
+| `batch_denylist.sha256` | the scrolls that `batch` refuses by default |
 
 ## Data, licence and how to cite
 
 - Data: Vesuvius Challenge, *CT Scans of Herculaneum Papyri* (https://scrollprize.org/data), CC BY-NC 4.0. PHerc. 0139: Biblioteca Nazionale di Napoli "Vittorio Emanuele III", Officina dei Papiri Ercolanesi; scanned at ESRF, Grenoble. PHerc. 0172: Bodleian Library, Oxford; scanned at Diamond Light Source; the 53 published segments on volume 20241024131838. Surface meshes and ink predictions of both scrolls were made and published by the Vesuvius Challenge team. Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone, Paul Henderson, Hendrik Schilling, Forrest McDonald, David Josey, Youssef Nader, C. Seth Parker, W. Brent Seales. "Vesuvius Challenge - CT Scans of Herculaneum Papyri". Vesuvius Challenge.
-- This repository redistributes none of the meshes. `examples/`, `docs/fig_seams.png`, `development_only/`, `registrations/2026-12-27-curl-test/inputs/` and `registrations/join_continuity/results_25dec/` hold material derived from that data and are CC BY-NC 4.0 (`LICENSE-DATA.md`).
+- This repository redistributes none of the meshes. `examples/`, the figures in `docs/`, `development_only/`, `registrations/2026-12-27-curl-test/inputs/`, `registrations/join_continuity/results_25dec/` and the maps and geometry in `registrations/2026-12-28-off-face/` hold material derived from that data and are CC BY-NC 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)).
+
+- Reader V3 (`reader-v3`): Domenico Russo, MIT licence, https://huggingface.co/domenicor046/reader-v3. The checkpoint I ran is identified by its sha256, `ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a`. It is not in this repository; the maps it printed are, in `registrations/2026-12-28-off-face/`.
 - HerculeX: Adam Betka, MIT licence. I made the second trace of control 3 with it. None of its code and none of its output meshes are in this repository; only the comparison table is.
-- Existing tools: [docs/PRIOR_WORK.md](docs/PRIOR_WORK.md) says what each tool named in the opening does. That search found no tool that checks rows across seams or maps the angle defect by place, but it left out Discord and video, and I make no claim of priority on either. None of these tools was run beside seamview.
-- Code: MIT (`LICENSE`).
+- Existing tools: [docs/PRIOR_WORK.md](docs/PRIOR_WORK.md) says what each existing tool does: VC3D and the villa tools, `flatboi`, the spiral fitter of Henderson, HerculeX, layerslip and the community's audit tools. That search found no tool that checks rows across seams or maps the angle defect by place, but it left out Discord and video, and I make no claim of priority on either. None of these tools was run beside seamview.
+- Code: MIT ([LICENSE](LICENSE)).
 - Bundled in the page: three.js 0.160.0 with OrbitControls (MIT) and the Literata font (SIL Open Font License 1.1); both licences are in `page/vendor/`.
-- To cite this repository: https://github.com/ZinuoS/seamview, tag `dec-2026-submission`.
-
-## Who might use it
-
-Someone tracing has to decide where to look again, and `lens` gives a list. Someone joining windings may want to know whether the rows go on at the height the geometry gives, and `run` gives a table. Someone with many scrolls or volumes can run all three with `batch` and split the work over a cluster. For wrong-sheet errors the checks are `find_inconsistent_windings.py` and layerslip.
+- **How to cite.** Zinuo Shi, *Seams, curl and rows: geometric instruments for checking traced Herculaneum scrolls*, [preprint](docs/seamview_preprint.pdf), and this repository, https://github.com/ZinuoS/seamview, tag `dec-2026-submission` ([CITATION.cff](CITATION.cff)).
+- **Contact.** Open an issue on GitHub for questions and faults; my address is on the first page of the [preprint](docs/seamview_preprint.pdf).

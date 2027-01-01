@@ -6,6 +6,8 @@ row pattern of an ink prediction carries across each seam (with a shifted contro
     python seamview.py run CONFIG.json OUTDIR      joins.json, seams.json, seams.csv, unroll_data.json, unroll.html
     python seamview.py lens SET OUTDIR             the curl lens on any set of tifxyz meshes, unattended: windings.csv,
                                                    scroll.json, look_first.csv, look_first_points.json (see curlset.py)
+    python seamview.py flat SET OUTDIR             relaxes the grid of each tifxyz surface in the plane: flat.csv, strain maps,
+                                                   and the surface again on the relaxed grid as a tifxyz (see flat.py)
     python seamview.py rowcal MAP --mm-per-px X    row calibration of one ink-prediction map (see rowcal.py)
     python seamview.py page-lens CONFIG.json OUTDIR   adds the page lenses (curl, unseen turns, row period) to an OUTDIR
                                                    made by `run --no-lenses`; `run` does this itself by default
@@ -535,6 +537,8 @@ def main():
     import curlset
     curlset.cli(sub.add_parser('lens', help='the curl lens (mean of loops) on a folder or list of tifxyz meshes: tables and the look-first list'))
     curlset.cli(sub.add_parser('lens-set', help='the earlier name of `lens`; kept so that old command lines still work'))
+    import flat
+    flat.cli(sub.add_parser('flat', help='relax the grid of each tifxyz surface in the plane: strain before and after, maps, and the surface on the relaxed grid as a tifxyz'))
     l = sub.add_parser('page-lens', help='adds the page lenses to an OUTDIR made by `run --no-lenses`'); l.add_argument('config'); l.add_argument('out')
     sub.add_parser('rowcal', help='row calibration of one ink-prediction map; every option of rowcal.py is passed through', add_help=False)
     s = sub.add_parser('synth'); s.add_argument('out'); s.add_argument('--broken', action='store_true'); s.add_argument('-n', type=int, default=6)
@@ -549,6 +553,7 @@ def main():
     if a.cmd == 'run': run(a.config, a.out, a.factor, a.tex, a.quality, a.rows, a.width, a.min_common_mm, a.seed, lenses=not a.no_lenses)
     elif a.cmd == 'page-lens': lens(a.config, a.out)
     elif a.cmd in ('lens', 'lens-set'): sys.exit(curlset.from_args(a))
+    elif a.cmd == 'flat': sys.exit(flat.from_args(a))
     else: print(synth(a.out, a.n, a.broken))
 
 if __name__ == '__main__': main()

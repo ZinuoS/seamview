@@ -1,0 +1,9 @@
+vc=/home/zinuos/vesuvius/orcd/render_cluster.py
+vc_commit=not applicable (render_cluster.py, sha256 534ced7adad9)
+flip=
+vol=https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr
+render_seconds=494
+zarr_files=2744
+renderer_sha256=534ced7adad96bc4da96d38def10225f2b3488410a2749fc2bc52cfb8760b507
+sign=-1
+offset=0

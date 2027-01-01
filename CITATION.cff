@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use seamview, please cite the preprint and this repository."
+title: "seamview: geometric checks for the surfaces and outputs that ink detection depends on"
+type: software
+authors:
+  - family-names: Shi
+    given-names: Zinuo
+    affiliation: "Wellesley College"
+repository-code: "https://github.com/ZinuoS/seamview"
+license: MIT
+version: dec-2026-submission
+date-released: 2026-12-31
+preferred-citation:
+  type: unpublished
+  title: "Seams, curl and rows: geometric instruments for checking traced Herculaneum scrolls"
+  authors:
+    - family-names: Shi
+      given-names: Zinuo
+      affiliation: "Wellesley College"
+  year: 2026
+  url: "https://github.com/ZinuoS/seamview/blob/main/docs/seamview_preprint.pdf"

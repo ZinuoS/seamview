@@ -1,0 +1,311 @@
+{
+ "verdict": "PASS",
+ "reasons": [],
+ "windings": 20,
+ "o_kept": true,
+ "depth": "depth-tolerant: half a spacing off, it still prints this sheet's face",
+ "measures": {
+  "n_W": 142,
+  "flag_W": 0.61268,
+  "n_Wt": 142,
+  "flag_Wt": 0.01408,
+  "n_R": 142,
+  "flag_R": 0.59155,
+  "n_Rt": 142,
+  "flag_Rt": 0.00704,
+  "n_X": 94,
+  "flag_X": 0.10638,
+  "n_Xp": 94,
+  "flag_Xp": 0.08511,
+  "n_Xb": 142,
+  "flag_Xb": 0.47183,
+  "n_H": 127,
+  "flag_H": 0.38583,
+  "n_O": 142,
+  "flag_O": 0.01408,
+  "Wt_at_10": 0.05634,
+  "at10_W": 0.83099,
+  "at01_W": 0.4507,
+  "at10_H": 0.67717,
+  "at01_H": 0.20472,
+  "at10_O": 0.16197,
+  "at01_O": 0.0,
+  "at10_R": 0.76761,
+  "at01_R": 0.40845,
+  "at10_X": 0.30851,
+  "at01_X": 0.01064,
+  "n_scored_H": 124,
+  "n_out_untraced_H": 3,
+  "U_H": 0.00806,
+  "flag_scored_H": 0.37097,
+  "removed_by_slid_H": 0.04787,
+  "removed_by_real_H": 0.72685,
+  "alone_own_H": 0.80435,
+  "alone_out_H": 0.86957,
+  "alone_in_H": 0.15217,
+  "own_unique_r2_H": 0.10722,
+  "flag_H_next_face_in_window": 0.3875,
+  "flag_H_next_face_outside": 0.34091,
+  "n_H_next_face_in_window": 80,
+  "n_scored_O": 130,
+  "n_out_untraced_O": 12,
+  "U_O": 0.00769,
+  "flag_scored_O": 0.01538,
+  "removed_by_slid_O": 0.05087,
+  "removed_by_real_O": 0.07309,
+  "alone_own_O": 0.0,
+  "alone_out_O": 0.5,
+  "alone_in_O": 0.0,
+  "own_unique_r2_O": 0.0,
+  "flag_O_next_face_in_window": 0.01408,
+  "flag_O_next_face_outside": 0.01695,
+  "n_O_next_face_in_window": 71,
+  "rot_ratio": 0.96552,
+  "rot_across_excess": -0.00704,
+  "strip_stay": 0.02128,
+  "strip_follow_ratio": 0.77011,
+  "flag_ratio_H": 0.60549
+ },
+ "intervals_95_over_windings": {
+  "flag_W": [
+   0.5096,
+   0.7292
+  ],
+  "Wt_at_10": [
+   0.0227,
+   0.0968
+  ],
+  "flag_Wt": [
+   0.0,
+   0.0458
+  ],
+  "flag_scored_H": [
+   0.2727,
+   0.4711
+  ],
+  "U_H": [
+   0.0,
+   0.025
+  ],
+  "flag_O": [
+   0.0,
+   0.0362
+  ],
+  "U_O": [
+   0.0,
+   0.0238
+  ],
+  "flag_R": [
+   0.4902,
+   0.7197
+  ],
+  "rot_ratio": [
+   0.8977,
+   1.026
+  ],
+  "rot_across_excess": [
+   -0.0229,
+   0.0
+  ],
+  "flag_X": [
+   0.0481,
+   0.1724
+  ],
+  "flag_Xp": [
+   0.0326,
+   0.1494
+  ],
+  "strip_stay": [
+   0.0,
+   0.0526
+  ],
+  "strip_follow_ratio": [
+   0.6835,
+   0.8489
+  ],
+  "alone_own_H": [
+   0.6667,
+   0.9091
+  ],
+  "alone_out_H": [
+   0.7447,
+   0.9583
+  ],
+  "alone_in_H": [
+   0.0444,
+   0.2728
+  ],
+  "own_unique_r2_H": [
+   0.0612,
+   0.1379
+  ],
+  "removed_by_slid_H": [
+   0.0322,
+   0.0558
+  ],
+  "removed_by_real_H": [
+   0.6708,
+   0.7532
+  ]
+ },
+ "patches_per_winding": {
+  "w059": {
+   "W": 9,
+   "H": 0,
+   "O": 9,
+   "R": 9,
+   "X": 6
+  },
+  "w058": {
+   "W": 10,
+   "H": 10,
+   "O": 10,
+   "R": 10,
+   "X": 7
+  },
+  "w057": {
+   "W": 10,
+   "H": 10,
+   "O": 10,
+   "R": 10,
+   "X": 7
+  },
+  "w056": {
+   "W": 10,
+   "H": 10,
+   "O": 10,
+   "R": 10,
+   "X": 7
+  },
+  "w055": {
+   "W": 12,
+   "H": 12,
+   "O": 12,
+   "R": 12,
+   "X": 8
+  },
+  "w049": {
+   "W": 8,
+   "H": 8,
+   "O": 8,
+   "R": 8,
+   "X": 4
+  },
+  "w048": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w047": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w045": {
+   "W": 6,
+   "H": 0,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w044": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w043": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w041": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 5
+  },
+  "w040": {
+   "W": 5,
+   "H": 5,
+   "O": 5,
+   "R": 5,
+   "X": 6
+  },
+  "w039": {
+   "W": 4,
+   "H": 4,
+   "O": 4,
+   "R": 4,
+   "X": 6
+  },
+  "w038": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w037": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w036": {
+   "W": 6,
+   "H": 6,
+   "O": 6,
+   "R": 6,
+   "X": 3
+  },
+  "w035": {
+   "W": 4,
+   "H": 4,
+   "O": 4,
+   "R": 4,
+   "X": 2
+  },
+  "w034": {
+   "W": 8,
+   "H": 8,
+   "O": 8,
+   "R": 8,
+   "X": 6
+  },
+  "w033": {
+   "W": 8,
+   "H": 8,
+   "O": 8,
+   "R": 8,
+   "X": 6
+  }
+ },
+ "marks": {
+  "min_patches": 100,
+  "min_patches_rolled": 60,
+  "sight": 0.5,
+  "cal10": [
+   0.05,
+   0.16
+  ],
+  "cal1": 0.03,
+  "U": 0.03,
+  "shift": 0.4,
+  "rot_ratio": 0.6,
+  "rot_across": 0.03,
+  "strip_stay": 0.05,
+  "strip_follow": 0.6
+ },
+ "note": "Rows in the output of one model. Nothing here says ink, and nothing is identified.",
+ "registration_sha256": "59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb"
+}

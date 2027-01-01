@@ -1,6 +1,6 @@
 # Prior work, and what each existing tool does
 
-Recorded on 25 to 28 Dec 2026 from public pages and source code, some of them stored copies. Discord and video were not searched, so absence from this list means nothing. Three tools in the list were not opened and are marked so. None of these tools was run beside seamview; the one side-by-side in the main README is with a stretch map built on `flatboi`'s definitions.
+Recorded on 25 to 28 Dec 2026 from public pages and source code, some of them stored copies. Discord and video were not searched, so absence from this list means nothing. Three tools in the list were not opened and are marked so. None of these tools was run beside seamview, except SLIM through libigl, on 14 windings; the other side-by-side in the main README is with a stretch map built on `flatboi`'s definitions.
 
 | Tool or paper | What it does |
 |---|---|
@@ -8,6 +8,7 @@ Recorded on 25 to 28 Dec 2026 from public pages and source code, some of them st
 | the spiral-fitting code in villa: `render_ink.py`, `get_ink_metrics.py`, `find_inconsistent_windings.py` | joins fitted windings and renders ink along them; measures ink area and line and column coherence in sliding windows over ink renders, the nearest relative of the row measures here; checks that winding numbers agree round a loop of patches, the check for wrong-sheet errors, which `lens` is not |
 | VC3D (villa, volume-cartographer) | the working tool for volumes, segments, flattening and rendering. `flatboi` maps L2 and Linf stretch; `check_sheet_grid.py` counts folds. `lens` prints the same stretch definitions and uses the same fold test |
 | HerculeX (Adam Betka, MIT licence) | an open-source tracer. I made the second trace of control 3 by running it; it is not compared here as a tool |
+| SLIM (Rabinovich and others, 2017), in libigl; `slim_uv` and `flatboi` (villa) | flatten a mesh by lowering its symmetric Dirichlet energy. `flat` lowers an energy that equals it to second order in the strain, on every fourth or fifth node of a tifxyz grid, and writes the surface again as a tifxyz. `flatboi` and `slim_uv` were not run |
 | layerslip | finds sheet switches in traced windings and undoes them, the question that `lens` and the seam measure do not answer |
 | TIFXYZ Doctor | audits one tifxyz surface: distortion, folds, topology, normal jumps. No angle defect and no comparison of neighbouring windings, by its README |
 | vc-segqa; `neighbour_wrap_check` (villa); windcheck; windaudit | coincident and doubly spaced windings and distances between wraps; self-intersections; consistency of winding constraints |

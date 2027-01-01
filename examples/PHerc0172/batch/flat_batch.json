@@ -1,0 +1,77 @@
+{
+ "what": "seamview.py batch MANIFEST OUT --flat --workers 2, on the 37 windings of configs/PHerc0139.json and the 44 of configs/PHerc0172.json, flat 2. The lens units were kept from an earlier call. The work took two calls, the second resuming the first, which a time limit of the shell had stopped: 172 s and 5.7 s.",
+ "surfaces": 81,
+ "failed": 0,
+ "workers": 2,
+ "wall_seconds": 178,
+ "unit_seconds_median": 4.2,
+ "unit_seconds_min": 0.8,
+ "unit_seconds_max": 11.7,
+ "largest_unit_peak_mb": 805,
+ "median_unit_peak_mb": 311,
+ "machine": "a Linux virtual machine on a Mac, aarch64",
+ "machine_cores": 4,
+ "machine_memory_gb": 4,
+ "nodes_written": 18336271,
+ "on_surface_max_vox": 0.00057,
+ "off_surface_nodes": 0,
+ "overlap_nodes_left_out": 9340,
+ "slim_by_iteration": {
+  "what": "SLIM (libigl) from the same grid on the same triangles, its energy read after every iteration, one process; five windings",
+  "rows": [
+   {
+    "scroll": "PHerc. 0139",
+    "id": "w039",
+    "nodes": 6491,
+    "flat_seconds": 0.36,
+    "sd_ratio_to_slim_200": 1.0015,
+    "slim_within_1pc_of_its_200_at_iteration": 4,
+    "slim_seconds_to_there": 0.26,
+    "slim_200_seconds": 9.7
+   },
+   {
+    "scroll": "PHerc. 0139",
+    "id": "w059",
+    "nodes": 9726,
+    "flat_seconds": 0.69,
+    "sd_ratio_to_slim_200": 1.0015,
+    "slim_within_1pc_of_its_200_at_iteration": 5,
+    "slim_seconds_to_there": 0.55,
+    "slim_200_seconds": 21.5
+   },
+   {
+    "scroll": "PHerc. 0172",
+    "id": "w065",
+    "nodes": 18164,
+    "flat_seconds": 2.06,
+    "sd_ratio_to_slim_200": 1.0008,
+    "slim_within_1pc_of_its_200_at_iteration": 30,
+    "slim_seconds_to_there": 6.5,
+    "slim_200_seconds": 42.0
+   },
+   {
+    "scroll": "PHerc. 0139",
+    "id": "w055",
+    "nodes": 10598,
+    "flat_seconds": 1.61,
+    "sd_ratio_to_slim_200": 1.0021,
+    "slim_within_1pc_of_its_200_at_iteration": 100,
+    "slim_seconds_to_there": 9.3,
+    "slim_200_seconds": 18.4
+   },
+   {
+    "scroll": "PHerc. 0172",
+    "id": "w095",
+    "nodes": 9173,
+    "flat_seconds": 1.52,
+    "sd_ratio_to_slim_200": 1.0207,
+    "slim_within_1pc_of_its_200_at_iteration": null,
+    "slim_seconds_to_there": null,
+    "slim_200_seconds": 14.0
+   }
+  ]
+ },
+ "rim_nodes_left_out": 541,
+ "bridge_pairs_cut": 452,
+ "turned_triangles_cut": 0
+}

@@ -1,0 +1,11 @@
+{
+ "fitted_by": "rowcal.cond_fit on half-overlapping transposed W patches of the 15 development windings",
+ "patches": 382,
+ "table": [
+  -4.589118358901871,
+  0.23169735765922,
+  1.6168263909124516,
+  4.415842056274414,
+  50.96761703491211
+ ]
+}

@@ -4,7 +4,7 @@
 Exit code 0 only if every test passes."""
 import os, platform, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = ['test_synth.py', 'test_lens.py', 'test_curlset.py', 'test_rowcal.py', 'test_inputs.py', 'test_second_scroll.py', 'test_end_to_end.py', 'test_batch.py']
+TESTS = ['test_synth.py', 'test_lens.py', 'test_curlset.py', 'test_rowcal.py', 'test_inputs.py', 'test_second_scroll.py', 'test_end_to_end.py', 'test_batch.py', 'test_flat.py']
 
 
 def main():

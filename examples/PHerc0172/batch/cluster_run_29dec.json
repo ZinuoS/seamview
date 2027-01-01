@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-29",
+ "what": "python seamview.py batch as a Slurm array (cluster/submit.sh), lens only, --no-maps",
+ "machine": "Slurm cluster, x86_64",
+ "array_tasks": 4,
+ "units": 53,
+ "failed": 0,
+ "open": 0,
+ "smoke_unit": {
+  "id": "w062",
+  "seconds": 1.5,
+  "peak_mb": 172
+ },
+ "numpy": "2.5.4",
+ "scipy": "1.18.1",
+ "laptop": {
+  "machine": "aarch64 virtual machine",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3"
+ },
+ "compared_file": "lens/windings.csv",
+ "rows": 54,
+ "header_same": true,
+ "cells_differing": 3,
+ "text_cells_differing": 0,
+ "largest_relative_difference": 3.59e-05,
+ "largest_example": "turn_p95_6mm, row 35: 27.855 against 27.854",
+ "source": "my terminal output of 29 Dec 2026; the cluster tables themselves are not in the repository"
+}

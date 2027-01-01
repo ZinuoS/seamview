@@ -5,8 +5,10 @@ __pycache__/
 out/
 out*/
 demo/
-demo_out/
-demo_lens/
+demo_*
 result.csv
 result.png
 configs/DATA
+._*
+*~
+*.swp

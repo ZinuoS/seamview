@@ -1,0 +1,85 @@
+{
+ "D": "reverse",
+ "T": 7,
+ "a1": [
+  "w025",
+  "w030",
+  "w052"
+ ],
+ "dropped_from_H": {
+  "w045": "h = 17 planes leaves the 41-plane stack; median outward distance 33.1 voxels (an untraced sheet lies between: see reconcile.untraced)",
+  "w059": "under half its nodes have a traced sheet outward within 57.5 voxels (outermost traced winding)"
+ },
+ "env": {
+  "direction": "reverse",
+  "flip": "",
+  "gpu": "NVIDIA L40S",
+  "offset": "0",
+  "render_seconds": "554",
+  "renderer_sha256": "534ced7adad96bc4da96d38def10225f2b3488410a2749fc2bc52cfb8760b507",
+  "seconds": " W17=108 H=70 O=71 Rraw=80 X=83",
+  "sign": "-1",
+  "stage": "A1b",
+  "vc": "/home/zinuos/vesuvius/orcd/render_cluster.py",
+  "vc_commit": "not applicable (render_cluster.py, sha256 534ced7adad9)",
+  "villa_commit": "5432721",
+  "vol": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr",
+  "zarr_files": "4148"
+ },
+ "h": {
+  "w023": 10,
+  "w024": 10,
+  "w025": 8,
+  "w026": 7,
+  "w027": 8,
+  "w028": 8,
+  "w029": 7,
+  "w030": 8,
+  "w031": 7,
+  "w032": 6,
+  "w033": 6,
+  "w034": 6,
+  "w035": 6,
+  "w036": 7,
+  "w037": 7,
+  "w038": 8,
+  "w039": 9,
+  "w040": 9,
+  "w041": 8,
+  "w043": 8,
+  "w044": 9,
+  "w047": 8,
+  "w048": 8,
+  "w049": 8,
+  "w050": 7,
+  "w051": 6,
+  "w052": 7,
+  "w053": 7,
+  "w054": 7,
+  "w055": 7,
+  "w056": 7,
+  "w057": 6,
+  "w058": 7
+ },
+ "map_over_grid": [
+  1.0,
+  1.0
+ ],
+ "o_kept": true,
+ "share_forward": 0.4230769230769231,
+ "share_reverse": 0.8461538461538461,
+ "signv": 1,
+ "table": [
+  -4.589118358901871,
+  0.23169735765922,
+  1.6168263909124516,
+  4.415842056274414,
+  50.96761703491211
+ ],
+ "threshold_source": "refit",
+ "transposed_dev": [
+  0.5203252032520326,
+  0.21138211382113822
+ ],
+ "w_vs_w17_p99": 1.0
+}

@@ -1,0 +1,18 @@
+# sha256 of the registration of the off-face control and of the files its manifest names.
+# Recorded 30 Dec 2026, 04:51 UTC (29 Dec, 23:51 Eastern), before any reader-v3 output on the held-out windings existed.
+# The texts marked "not included" are not in this repository; these are their hashes.
+59de61a0e57266c1c236ebc6703fac8ba68c7661a98cbe54a537ff5eca1c10fb  REGISTRATION_blankface.md   (the registration; not included)
+692c19e7e52b52eb771c80c6477caf9626736ef883ea958c709cbb0091288248  SPEC.md   (the specification; not included)
+ee3ab705202e4a322af646759eb24752fa8e918adaa9f4849433639e1914af84  bf_arms.py   (cuts the five inputs from one render; not included)
+9bfcf6782261da0aa987ee93cb0fcf42ad2104520bef4da2d6d3b886b7efd919  bf_core.py
+b967b9747876bd41751ef35adece2234e8ebca86d10cbe7892f236f455037f78  bf_score.py
+203b4cf9becf15d1baaf546f35bd16322d6a822c3e66afb915e29154bc514397  bf_stageA.py   (fixes the stage A values by rule; not included)
+7325719cf23c0c8726fb0b88e4bd40b7fa1a11b6ac87db785a118c02e24badbb  pre/spacing.json
+669de298b2e637d0cc152254d3b43e15176f7d7d8b5f260e1ff15fbcd4d00c94  pre/NBR_HASHES.txt
+afc69e150d661e84fe50ecd8913e4c6ec1f698e8dd1f5067006179c60b580e47  split_copy.json
+756569d90d8f22cab2787e0573feacb22b78b5926699ab9f0f4bbcb042cf18bf  STAGE_A_VALUES.json
+9f1b071d042814cc0ec30b7ed8f7a38af455b44a31139aeaade202656f91beeb  stageA/HASHES_stageA.txt
+3fd12354ef8c58d12ebea56f5cf30746e2645ceeb386af01e935147d801b36d6  dryrun/DRYRUN.json   (toy readers; not included)
+80897ec6bdc22d5e5e379c514d13908fd101b57e8b99806ec1c98c612b03a5ca  ../2026-12-27-false-alarm/rowcal.py
+95d976ec72d5d6703ed0170e2f182c1f55691006960f13f59bcb813795f9672a  table_reader_v3.json
+ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a  reader-v3.pth   (the reader's checkpoint; not included, checked by every inference job)
